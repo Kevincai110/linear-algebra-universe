@@ -1,0 +1,14 @@
+# 依赖与系统杂物
+tools/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 验收截图（约 31MB）：仓库里不放，需要重建 PPT 时用 tools/shots_deck.py 现抓
+preview/
+
+# 临时文件
+_data_before.js
+_*.pptx
+*.tmp

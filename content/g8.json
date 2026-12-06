@@ -1,0 +1,1092 @@
+{
+  "concepts": {
+    "c8_1_1": {
+      "tex": "\\langle\\mathbf u,\\mathbf v\\rangle=\\sum_i u_iv_i",
+      "glyph": "⟨u,v⟩",
+      "what": "**内积**是把一对向量映成实数的运算，记作 $\\langle\\mathbf u,\\mathbf v\\rangle$：它要求对称、对每个变量线性，且 $\\langle\\mathbf v,\\mathbf v\\rangle\\ge0$、等号只在零向量处成立。它把长度与角度两样几何量装进了抽象空间。",
+      "origin": "内积有两个源头。一是解析几何：19 世纪把「投影」写成分量乘积之和，力做的功 $W=\\mathbf F\\cdot\\mathbf d$ 就是这种乘积；1880 年代 Gibbs 与 Heaviside 整理向量分析时，点积才固定成今天的符号。二是在 20 世纪初的积分方程研究中，Hilbert 等人把函数也当作向量，用 $\\int fg$ 定义内积；von Neumann 在 1920 年代末把它公理化，长度与角度从此可以搬到任意向量空间。",
+      "why": "没有内积，向量空间只剩加法与数乘，你无法回答「这个向量有多长」「两个方向是否垂直」「哪个解离数据最近」。所有以「最小」「最近」「正交」为关键词的问题——最小二乘拟合、傅里叶系数、特征向量的正交性——都会同时失去意义。更实际地说：没有内积就没有范数，误差无法度量，数值算法连「收敛」都说不出口。",
+      "angles": [
+        "代数视角：内积是双线性型，把一对向量压成一个数，整组内积可由一个 Gram 矩阵完整记录。",
+        "几何视角：内积等于一段长度乘以另一段在这方向上的投影长度，即 $\\|\\mathbf u\\|\\,\\|\\mathbf v\\|\\cos\\theta$。",
+        "计算视角：在 $\\mathbb R^n$ 里它就是两次循环的乘加，$O(n)$ 次运算，是所有几何量最底层的原语。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_1_1a",
+          "type": "definition",
+          "title": "定义：实内积空间",
+          "statement": "设 $V$ 是实向量空间。若对任意 $\\mathbf u,\\mathbf v,\\mathbf w\\in V$ 与 $c\\in\\mathbb R$，二元函数 $\\langle\\cdot,\\cdot\\rangle$ 满足对称性 $\\langle\\mathbf u,\\mathbf v\\rangle=\\langle\\mathbf v,\\mathbf u\\rangle$、对第一变元的线性 $\\langle\\mathbf u+\\mathbf w,\\mathbf v\\rangle=\\langle\\mathbf u,\\mathbf v\\rangle+\\langle\\mathbf w,\\mathbf v\\rangle$ 与 $\\langle c\\mathbf u,\\mathbf v\\rangle=c\\langle\\mathbf u,\\mathbf v\\rangle$，以及正定性 $\\langle\\mathbf v,\\mathbf v\\rangle\\ge 0$（等号仅当 $\\mathbf v=\\mathbf 0$），则称它为内积，$(V,\\langle\\cdot,\\cdot\\rangle)$ 称为实内积空间。",
+          "proof": [
+            "对称性与对第一变元的线性合起来，说明内积对两个变元都线性，即双线性。",
+            "正定性给出「长度」的来源：非负保证 $\\sqrt{\\langle\\mathbf v,\\mathbf v\\rangle}$ 是实数。",
+            "公理只有四条，所以任何满足它们的二元运算都算内积——点积只是其中一例。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_1_1b",
+          "type": "property",
+          "title": "性质：内积由 Gram 矩阵完全决定",
+          "statement": "取定 $V$ 的一组基 $\\mathbf e_1,\\ldots,\\mathbf e_n$，令 $G_{ij}=\\langle\\mathbf e_i,\\mathbf e_j\\rangle$。若 $\\mathbf u=\\sum x_i\\mathbf e_i$、$\\mathbf v=\\sum y_j\\mathbf e_j$，则 $\\langle\\mathbf u,\\mathbf v\\rangle=\\mathbf x^{\\mathsf T}G\\,\\mathbf y$，且 $G$ 对称正定。",
+          "proof": [
+            "由双线性，$\\langle\\mathbf u,\\mathbf v\\rangle=\\sum_i\\sum_j x_iy_j\\langle\\mathbf e_i,\\mathbf e_j\\rangle$，这正是 $\\mathbf x^{\\mathsf T}G\\mathbf y$。",
+            "对称性给出 $G^{\\mathsf T}=G$；正定性来自 $\\mathbf x^{\\mathsf T}G\\mathbf x=\\langle\\mathbf u,\\mathbf u\\rangle>0$（$\\mathbf u\\neq\\mathbf 0$）。",
+            "所以同一组基配上不同内积，差别完全落在一个正定矩阵 $G$ 上，这就是加权内积与普通点积的关系。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_1_1c",
+          "type": "example",
+          "title": "例：同一空间里的两种内积给出不同几何",
+          "statement": "在 $\\mathbb R^2$ 上，$\\langle\\mathbf u,\\mathbf v\\rangle_1=u_1v_1+u_2v_2$ 与 $\\langle\\mathbf u,\\mathbf v\\rangle_2=u_1v_1+u_1v_2+u_2v_1+2u_2v_2$ 都是内积，但 $\\mathbf e_1=(1,0)$ 与 $\\mathbf e_2=(0,1)$ 在第一种下正交，在第二种下的夹角余弦为 $1/\\sqrt2$。",
+          "proof": [
+            "验证第二个定义是内积：对称与双线性可逐项直接验证；它对应的矩阵顺序主子式为 $1$ 与 $\\det G=1$，均大于零，故正定。",
+            "于是 $\\langle\\mathbf e_1,\\mathbf e_2\\rangle_1=0$，而 $\\langle\\mathbf e_1,\\mathbf e_2\\rangle_2=1$；又 $\\|\\mathbf e_1\\|_2=1$、$\\|\\mathbf e_2\\|_2=\\sqrt2$。",
+            "结论：正交、长度、角度都不是向量本身的性质，而是「向量加内积」共同决定的。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_1_2",
+          "note": "内积是范数的来源：先有内积，才有长度。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_1_3",
+          "note": "柯西-施瓦茨不等式只用内积公理就能证出来。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_1",
+          "note": "夹角与正交都由内积定义。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "标准正交基是内积结构下最省事的坐标。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_1_2": {
+      "tex": "\\|\\mathbf v\\|=\\sqrt{\\langle\\mathbf v,\\mathbf v\\rangle}",
+      "glyph": "‖v‖",
+      "what": "由内积诱导的**范数** $\\|\\mathbf v\\|=\\sqrt{\\langle\\mathbf v,\\mathbf v\\rangle}$ 给出向量长度；两点间的**距离**取差的范数。它满足正定性、齐次性与三角不等式，内积空间于是成为度量空间，投影里的「最近」才说得出意思。",
+      "origin": "长度在欧氏几何里天经地义，但把长度安到函数、矩阵或算子上，是 19 世纪末到 20 世纪初分析学的工作。Hilbert 与 Schmidt 研究积分方程时用 $\\sqrt{\\int f^2}$ 度量函数的大小，发现它与欧氏长度满足同样的性质；Banach 在 1920 年代把这些例子抽象成赋范空间，范数公理就此固定下来。",
+      "why": "没有范数，「收敛」「稳定」「误差」三个词都无法定义：迭代算法什么时候停？数值解与真解差多少？都没法回答。更隐蔽的错误是：换一个内积就换一套距离，若在欧氏问题里误用别的范数去论证「最短」，得到的最近点并不是同一个点，结论会整体错位。",
+      "angles": [
+        "几何视角：单位球的形状由范数决定：欧氏范数给圆，$1$-范数给菱形，$\\infty$-范数给正方形。",
+        "分析视角：范数只保留大小、丢掉方向；同一个向量在不同范数下的长度可以差常数倍。",
+        "计算视角：比较长度时用平方 $\\|\\mathbf u-\\mathbf v\\|^2$，可以只用内积展开，避免开方带来的额外误差。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_1_2a",
+          "type": "definition",
+          "title": "定义：由内积诱导的范数与距离",
+          "statement": "设 $V$ 是内积空间，定义 $\\|\\mathbf v\\|=\\sqrt{\\langle\\mathbf v,\\mathbf v\\rangle}$，则 $\\|\\cdot\\|$ 满足正定性（$\\|\\mathbf v\\|\\ge0$，等号仅当 $\\mathbf v=\\mathbf 0$）、齐次性（$\\|c\\mathbf v\\|=|c|\\,\\|\\mathbf v\\|$）与三角不等式（$\\|\\mathbf u+\\mathbf v\\|\\le\\|\\mathbf u\\|+\\|\\mathbf v\\|$）。两点距离定义为 $d(\\mathbf u,\\mathbf v)=\\|\\mathbf u-\\mathbf v\\|$。",
+          "proof": [
+            "正定性与齐次性直接由内积公理得到：$\\langle c\\mathbf v,c\\mathbf v\\rangle=c^2\\langle\\mathbf v,\\mathbf v\\rangle$。",
+            "三角不等式需要{{c8_1_3|柯西-施瓦茨不等式}}：把 $\\|\\mathbf u+\\mathbf v\\|^2$ 展开，再把交叉项放缩成 $2\\|\\mathbf u\\|\\,\\|\\mathbf v\\|$。",
+            "距离的三角不等式只是把范数的三角不等式用于 $\\mathbf u-\\mathbf w=(\\mathbf u-\\mathbf v)+(\\mathbf v-\\mathbf w)$。"
+          ],
+          "uses": [
+            "c8_1_3"
+          ]
+        },
+        {
+          "id": "t8_1_2b",
+          "type": "property",
+          "title": "性质：非零向量都能单位化",
+          "statement": "若 $\\mathbf v\\neq\\mathbf 0$，则 $\\mathbf q=\\mathbf v/\\|\\mathbf v\\|$ 满足 $\\|\\mathbf q\\|=1$，称为把 $\\mathbf v$ 单位化。",
+          "proof": [
+            "由齐次性，$\\|\\mathbf q\\|=\\left|1/\\|\\mathbf v\\|\\right|\\cdot\\|\\mathbf v\\|=1$。",
+            "单位化只改变尺度，不改变方向；$\\mathbf q$ 与 $\\mathbf v$ 的夹角为 $0$。",
+            "任何非零向量都能单位化，这正是 Gram–Schmidt 每一步的最后一下。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_1_2c",
+          "type": "example",
+          "title": "例：三种常用范数",
+          "statement": "在 $\\mathbb R^n$ 上，$\\|\\mathbf x\\|_1=\\sum|x_i|$、$\\|\\mathbf x\\|_2=\\sqrt{\\sum x_i^2}$、$\\|\\mathbf x\\|_\\infty=\\max_i|x_i|$ 都是范数，且 $\\|\\mathbf x\\|_\\infty\\le\\|\\mathbf x\\|_2\\le\\|\\mathbf x\\|_1$。",
+          "proof": [
+            "三条公理逐条验证即可；其中 $\\|\\cdot\\|_2$ 是内积诱导的范数，而 $n\\ge2$ 时另外两个不对应任何内积——以 $\\|\\cdot\\|_1$ 为例，$\\mathbf e_1,\\mathbf e_2$ 使平行四边形法则两边分别为 $8$ 与 $4$。",
+            "左半：$\\max_i|x_i|^2\\le\\sum_i x_i^2$；右半：$\\sum_i x_i^2\\le\\left(\\sum_i|x_i|\\right)^2$。",
+            "这说明长度有多种合法定义，所以写「最近」时必须先声明用的是哪个范数。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_1_1",
+          "note": "内积一定，长度就定了；反过来只给长度还原不出内积，平行四边形法则会失效。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_1_3",
+          "note": "柯西-施瓦茨不等式把内积与两个范数绑在一起。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "单位化是标准正交基的最后一步。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "「最近」要用距离来定义，投影才有意义。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_1_3": {
+      "tex": "|\\langle u,v\\rangle|\\le\\|u\\|\\,\\|v\\|",
+      "glyph": "|⟨u,v⟩|≤",
+      "what": "**柯西-施瓦茨不等式**说：任意两个向量的内积的绝对值不超过它们范数的乘积，即 $|\\langle\\mathbf u,\\mathbf v\\rangle|\\le\\|\\mathbf u\\|\\,\\|\\mathbf v\\|$。它是内积公理的直接推论，却把内积与长度锁在一起，从而保证夹角余弦不会超出 $[-1,1]$。",
+      "origin": "不等式最早以代数形式出现：柯西在 1821 年的《分析教程》里对有限和证明了它，即 $(\\sum a_ib_i)^2\\le\\sum a_i^2\\sum b_i^2$。1885 年施瓦茨在函数与积分的研究中给出更一般的版本，于是它被称作柯西–施瓦茨不等式。今天它在任意内积空间中都成立，证明只需对一个二次式用判别式。",
+      "why": "没有它，$\\cos\\theta=\\langle\\mathbf u,\\mathbf v\\rangle/(\\|\\mathbf u\\|\\,\\|\\mathbf v\\|)$ 可能落在 $[-1,1]$ 之外，夹角无从定义，三角不等式也证不出来。更实际的是：它给出内积的连续性——只要 $\\|\\mathbf u-\\mathbf v\\|$ 小，内积就跟着小，这是所有含内积的误差估计与稳定性分析的出发点。",
+      "angles": [
+        "几何视角：它等价于「投影长度不超过原长度」，也就是 $|\\cos\\theta|\\le1$。",
+        "代数视角：等号成立当且仅当两向量线性相关，所以它同时是一个共线判据。",
+        "分析视角：固定 $\\mathbf v$ 时内积是有界线性泛函，不等式说明它的算子范数恰为 $\\|\\mathbf v\\|$。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_1_3a",
+          "type": "theorem",
+          "title": "定理：柯西-施瓦茨不等式",
+          "statement": "对任意内积空间中的向量 $\\mathbf u,\\mathbf v$，有 $|\\langle\\mathbf u,\\mathbf v\\rangle|\\le\\|\\mathbf u\\|\\,\\|\\mathbf v\\|$；等号成立当且仅当 $\\mathbf u$ 与 $\\mathbf v$ 线性相关。",
+          "proof": [
+            "若 $\\mathbf v=\\mathbf 0$，两边都为 0，结论成立；以下设 $\\mathbf v\\neq\\mathbf 0$。",
+            "对任意实数 $t$，$\\|\\mathbf u+t\\mathbf v\\|^2=\\|\\mathbf u\\|^2+2t\\langle\\mathbf u,\\mathbf v\\rangle+t^2\\|\\mathbf v\\|^2\\ge0$。",
+            "这是 $t$ 的二次式，首项系数 $\\|\\mathbf v\\|^2>0$，故判别式非正：$4\\langle\\mathbf u,\\mathbf v\\rangle^2-4\\|\\mathbf u\\|^2\\|\\mathbf v\\|^2\\le0$。",
+            "两边除以 4 再开平方，即得 $|\\langle\\mathbf u,\\mathbf v\\rangle|\\le\\|\\mathbf u\\|\\,\\|\\mathbf v\\|$。",
+            "判别式为零时二次式有唯一零点 $t_0$，此时 $\\|\\mathbf u+t_0\\mathbf v\\|=0$，即两向量线性相关；反之相关时直接验证等号成立。"
+          ],
+          "uses": [
+            "c8_1_2"
+          ]
+        },
+        {
+          "id": "t8_1_3b",
+          "type": "corollary",
+          "title": "推论：三角不等式",
+          "statement": "对任意 $\\mathbf u,\\mathbf v$，有 $\\|\\mathbf u+\\mathbf v\\|\\le\\|\\mathbf u\\|+\\|\\mathbf v\\|$；等价地 $d(\\mathbf u,\\mathbf w)\\le d(\\mathbf u,\\mathbf v)+d(\\mathbf v,\\mathbf w)$。",
+          "proof": [
+            "展开 $\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+2\\langle\\mathbf u,\\mathbf v\\rangle+\\|\\mathbf v\\|^2$。",
+            "用柯西-施瓦茨把中间项放缩为 $2\\|\\mathbf u\\|\\,\\|\\mathbf v\\|$，右端成为 $(\\|\\mathbf u\\|+\\|\\mathbf v\\|)^2$。",
+            "两边开平方即得；等号成立当且仅当其中一个向量是非负倍数于另一个。"
+          ],
+          "uses": [
+            "t8_1_3a"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_1_1",
+          "note": "它对任意内积空间都成立，函数空间里把 $\\int fg$ 当内积一样管用。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_1_2",
+          "note": "不等式的两边都是范数。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_1",
+          "note": "有了它，夹角余弦才落在 $[-1,1]$ 内。",
+          "kind": "dependency"
+        }
+      ]
+    },
+    "c8_2_1": {
+      "tex": "\\mathbf u\\perp\\mathbf v",
+      "glyph": "⊥",
+      "what": "两个非零向量的**夹角**由 $\\cos\\theta=\\langle\\mathbf u,\\mathbf v\\rangle/(\\|\\mathbf u\\|\\,\\|\\mathbf v\\|)$ 确定；内积为零时称**正交**，记作 $\\mathbf u\\perp\\mathbf v$。正交是垂直的推广，只依赖内积，不依赖坐标。",
+      "origin": "垂直是欧氏几何最古老的概念之一，欧几里得《几何原本》用直角定义它。解析几何出现后，垂直第一次可以用坐标计算；19 世纪的向量分析又把「两向量垂直」写成内积为零。20 世纪公理化之后，正交被搬进函数空间：两个函数垂直就是 $\\int fg=0$，傅里叶级数与正交多项式理论都建立在这个词上。",
+      "why": "若没有正交这个词，很多结论只能靠坐标硬算，算完也不知道为什么成立。正交把「互不干扰」变成可检验的等式：正交基下坐标逐个求出，正交变换保长度保角度，正交补给出直和分解。反过来，把一般的基当成正交基，用 $c_i=\\langle\\mathbf v,\\mathbf q_i\\rangle$ 直接读出坐标就会出错：在基 $(1,0),(1,1)$ 上，向量 $(0,1)$ 的真实系数是 $(-1,1)$，按内积去读却得到 $(0,1)$，投影与最小二乘的公式也会跟着错。",
+      "angles": [
+        "几何视角：夹角把方向差异量化成 $[0,\\pi]$ 中的数，正交就是差到 $90^\\circ$。",
+        "代数视角：与固定向量正交的全部向量对加法与数乘封闭，是一个子空间，这直接引出正交补。",
+        "统计视角：两个中心化的随机变量内积为零，就是协方差为零，也就是「不相关」。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_2_1a",
+          "type": "definition",
+          "title": "定义：夹角与正交",
+          "statement": "设 $\\mathbf u,\\mathbf v\\neq\\mathbf 0$。由柯西-施瓦茨不等式，$\\dfrac{\\langle\\mathbf u,\\mathbf v\\rangle}{\\|\\mathbf u\\|\\,\\|\\mathbf v\\|}\\in[-1,1]$，定义夹角为 $\\theta=\\arccos\\dfrac{\\langle\\mathbf u,\\mathbf v\\rangle}{\\|\\mathbf u\\|\\,\\|\\mathbf v\\|}$。若 $\\langle\\mathbf u,\\mathbf v\\rangle=0$，称 $\\mathbf u$ 与 $\\mathbf v$ 正交，记作 $\\mathbf u\\perp\\mathbf v$。",
+          "proof": [
+            "夹角之所以有定义，全靠柯西-施瓦茨不等式把余弦限制在 $[-1,1]$ 内。",
+            "$\\theta=0$ 对应同向，$\\theta=\\pi$ 对应反向，$\\theta=\\pi/2$ 对应正交。",
+            "另外规定零向量与任何向量正交：$\\langle\\mathbf 0,\\mathbf v\\rangle=0$，这样正交一词在零向量上也有意义。"
+          ],
+          "uses": [
+            "c8_1_3"
+          ]
+        },
+        {
+          "id": "t8_2_1b",
+          "type": "property",
+          "title": "性质：正交的基本运算律",
+          "statement": "若 $\\mathbf u\\perp\\mathbf v$，则对任意常数 $c$ 有 $\\mathbf u\\perp c\\mathbf v$；若 $\\mathbf u\\perp\\mathbf v$ 且 $\\mathbf u\\perp\\mathbf w$，则 $\\mathbf u\\perp(\\mathbf v+\\mathbf w)$。",
+          "proof": [
+            "由内积的齐次性，$\\langle\\mathbf u,c\\mathbf v\\rangle=c\\langle\\mathbf u,\\mathbf v\\rangle=0$。",
+            "由加法线性，$\\langle\\mathbf u,\\mathbf v+\\mathbf w\\rangle=\\langle\\mathbf u,\\mathbf v\\rangle+\\langle\\mathbf u,\\mathbf w\\rangle=0$。",
+            "所以与 $\\mathbf u$ 正交的向量构成子空间，这正是{{c8_4_1|正交补}}的雏形。"
+          ],
+          "uses": [
+            "c8_4_1"
+          ]
+        },
+        {
+          "id": "t8_2_1c",
+          "type": "example",
+          "title": "例：坐标里的正交与函数里的正交",
+          "statement": "$\\mathbb R^2$ 中 $(1,1)$ 与 $(1,-1)$ 正交；在 $C[0,2\\pi]$ 上取内积 $\\langle f,g\\rangle=\\int_0^{2\\pi}fg\\,dx$，则 $\\sin x$ 与 $\\cos x$ 正交，因为 $\\int_0^{2\\pi}\\sin x\\cos x\\,dx=0$。",
+          "proof": [
+            "第一个例子直接算内积：$1\\cdot1+1\\cdot(-1)=0$。",
+            "第二个例子用倍角公式 $\\sin x\\cos x=\\frac12\\sin2x$，它在整个周期上的积分为 0。",
+            "同一句「正交」，在数组与函数上指的是同一件事：内积为零。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_1_1",
+          "note": "正交写成坐标就是内积为零，整套正交理论都从这条等式长出来。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_1_3",
+          "note": "没有它，$\\arccos$ 的自变量可能越界，夹角就成了空名。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_2",
+          "note": "正交把勾股定理里的交叉项清零。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_4_1",
+          "note": "与固定向量正交的全体构成子空间，推广后就是正交补。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_2_2": {
+      "tex": "\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2",
+      "glyph": "a²+b²",
+      "what": "一组两两正交的非零向量称为**正交组**，若每个还是单位向量则称标准正交组。在正交组里**勾股定理**成立：$\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2$。它说明正交方向之间没有交叉项，长度可以直接相加。",
+      "origin": "勾股定理是欧氏几何最著名的结论，巴比伦泥板与《周髀算经》都记有特例，古希腊的毕达哥拉斯学派给出了一般论证。把「直角三角形」换成「正交向量之和」，要等内积的代数展开成熟；19 世纪的向量分析与 20 世纪的内积空间理论完成这一步，于是这条等式成了正交的代数刻画，在无穷维也成立。",
+      "why": "若一组基只是线性无关而不正交，展开 $\\|c_1\\mathbf v_1+\\cdots+c_n\\mathbf v_n\\|^2$ 会出现全部交叉项，$n$ 个系数要额外算 $n(n-1)/2$ 个内积，误差还会互相放大。正交把这些项清零，长度、投影、坐标都退化成各算各的；缺了它，最小二乘与傅里叶分析都拿不到可用的公式。",
+      "angles": [
+        "几何视角：勾股定理就是「斜边平方等于两直角边平方和」在多维的版本。",
+        "代数视角：交叉项为零来自内积的双线性，正交组把二次型化成对角形。",
+        "计算视角：正交方向上的分量可以独立、并行地计算，这正是正交基下算法稳定的根源。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_2_2a",
+          "type": "definition",
+          "title": "定义：正交组与标准正交组",
+          "statement": "若 $\\mathbf v_1,\\ldots,\\mathbf v_k$ 两两正交且都非零，称它们构成正交组；若再满足 $\\|\\mathbf v_i\\|=1$，称标准正交组。",
+          "proof": [
+            "两两正交指 $i\\neq j$ 时 $\\langle\\mathbf v_i,\\mathbf v_j\\rangle=0$。",
+            "零向量必须排除：它与一切向量正交，放进组里会让线性无关性失效。",
+            "单位化不改变方向，只把长度归一，因此标准正交组是最省事的形式。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_2_2b",
+          "type": "theorem",
+          "title": "定理：勾股定理（内积空间形式）",
+          "statement": "若 $\\mathbf u\\perp\\mathbf v$，则 $\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2$；更一般地，若 $\\mathbf v_1,\\ldots,\\mathbf v_k$ 两两正交，则 $\\|\\mathbf v_1+\\cdots+\\mathbf v_k\\|^2=\\|\\mathbf v_1\\|^2+\\cdots+\\|\\mathbf v_k\\|^2$。",
+          "proof": [
+            "展开 $\\|\\mathbf u+\\mathbf v\\|^2=\\langle\\mathbf u+\\mathbf v,\\mathbf u+\\mathbf v\\rangle=\\|\\mathbf u\\|^2+2\\langle\\mathbf u,\\mathbf v\\rangle+\\|\\mathbf v\\|^2$。",
+            "正交给出 $\\langle\\mathbf u,\\mathbf v\\rangle=0$，交叉项消失，即得两个向量的情形。",
+            "多个向量时，交叉项是 $2\\langle\\mathbf v_i,\\mathbf v_j\\rangle$（$i\\neq j$），由两两正交全为零，于是只剩平方和。"
+          ],
+          "uses": [
+            "c8_2_1"
+          ]
+        },
+        {
+          "id": "t8_2_2c",
+          "type": "theorem",
+          "title": "定理：正交组必线性无关",
+          "statement": "任何正交组都线性无关；反之不成立，线性无关组未必两两正交。",
+          "proof": [
+            "设 $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k=\\mathbf 0$，两边与 $\\mathbf v_j$ 作内积。",
+            "由两两正交，左边只剩 $c_j\\langle\\mathbf v_j,\\mathbf v_j\\rangle=c_j\\|\\mathbf v_j\\|^2$，右边为 0。",
+            "因 $\\mathbf v_j\\neq\\mathbf 0$，有 $\\|\\mathbf v_j\\|^2>0$，故 $c_j=0$，对每个 $j$ 都成立。",
+            "反面的例子：$(1,0)$ 与 $(1,1)$ 线性无关，但内积为 $1$，并不正交。"
+          ],
+          "uses": [
+            "c8_2_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_2_1",
+          "note": "勾股定理的前提正是正交。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_1_2",
+          "note": "定理两边都是范数。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "标准正交组添上「个数等于维数」就是标准正交基。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "最佳逼近的证明直接用勾股定理。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_3_1": {
+      "tex": "\\mathbf q_i^{\\mathsf T}\\mathbf q_j=\\delta_{ij}",
+      "glyph": "QᵀQ=I",
+      "what": "若一组基 $\\mathbf q_1,\\ldots,\\mathbf q_n$ 两两正交且长度都是 1，就称**标准正交基**。在它下面，任何向量的坐标不必解方程组，直接用内积读出：$c_i=\\langle\\mathbf v,\\mathbf q_i\\rangle$。这把求坐标从解方程降级为做投影。",
+      "origin": "标准正交基的思想来自坐标几何：笛卡尔的直角坐标轴就是二维的标准正交基。19 世纪傅里叶把函数展开成正弦、余弦的级数，本质上是在函数空间里找一组互相垂直的基；20 世纪初 Hilbert 空间的公理化把这套做法固定下来，正交基成为把无穷维问题化成一维问题逐个处理的标准工具。",
+      "why": "用一般基求坐标要解 $A\\mathbf c=\\mathbf v$，代价 $O(n^3)$；用标准正交基只需 $n$ 次内积，$O(n^2)$，还不会放大误差。更关键的是：没有正交基，投影公式 $P\\mathbf v=\\sum\\langle\\mathbf v,\\mathbf q_i\\rangle\\mathbf q_i$ 不成立，投影矩阵只能写成依赖求逆的形式，矩阵病态时结果会彻底失真。",
+      "angles": [
+        "几何视角：标准正交基是一组互相垂直、长度为 1 的坐标轴，坐标就是各轴上的投影长度。",
+        "代数视角：以它为列拼成 $Q$，则 $Q^{\\mathsf T}Q=I$，于是 $Q^{-1}=Q^{\\mathsf T}$，求逆退化成转置。",
+        "计算视角：正交变换保长度、保内积，浮点误差不被放大，是数值线性代数最想要的基。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_3_1a",
+          "type": "definition",
+          "title": "定义：标准正交基",
+          "statement": "内积空间 $V$ 的一组基 $\\mathbf q_1,\\ldots,\\mathbf q_n$ 若满足 $\\langle\\mathbf q_i,\\mathbf q_j\\rangle=\\delta_{ij}$（$i=j$ 时为 1，否则为 0），称为标准正交基。",
+          "proof": [
+            "两两正交保证线性无关，个数又等于维数，所以它确实是基。",
+            "标准正交基把内积化成坐标的点积：若 $\\mathbf u=\\sum c_i\\mathbf q_i$、$\\mathbf v=\\sum d_i\\mathbf q_i$，则 $\\langle\\mathbf u,\\mathbf v\\rangle=\\sum c_id_i$。",
+            "$\\mathbb R^n$ 的标准基 $\\mathbf e_1,\\ldots,\\mathbf e_n$ 是最简单的一例，但标准正交基远不止它一个。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_3_1b",
+          "type": "theorem",
+          "title": "定理：坐标由内积直接读出",
+          "statement": "设 $\\mathbf q_1,\\ldots,\\mathbf q_n$ 是标准正交基，$\\mathbf v=\\sum c_i\\mathbf q_i$，则 $c_i=\\langle\\mathbf v,\\mathbf q_i\\rangle$，并且 $\\|\\mathbf v\\|^2=\\sum c_i^2$。",
+          "proof": [
+            "两边与 $\\mathbf q_j$ 作内积：$\\langle\\mathbf v,\\mathbf q_j\\rangle=\\sum_i c_i\\langle\\mathbf q_i,\\mathbf q_j\\rangle$。",
+            "由正交性，右边只有 $i=j$ 一项留下，等于 $c_j$。",
+            "再由勾股定理，$\\|\\mathbf v\\|^2=\\sum_i\\|c_i\\mathbf q_i\\|^2=\\sum_i c_i^2$，这是 Parseval 恒等式在有限维的样子。",
+            "若 $\\mathbf q_1,\\ldots,\\mathbf q_k$ 只是标准正交集而不张满 $V$，则 $\\mathbf v-\\sum c_i\\mathbf q_i$ 仍与每个 $\\mathbf q_i$ 正交，勾股定理给出 $\\sum_i c_i^2\\le\\|\\mathbf v\\|^2$，这就是 Bessel 不等式。"
+          ],
+          "uses": [
+            "c8_1_2",
+            "c8_2_2"
+          ]
+        },
+        {
+          "id": "t8_3_1c",
+          "type": "corollary",
+          "title": "推论：正交矩阵保持内积与长度",
+          "statement": "若 $Q$ 是 $n$ 阶方阵且 $Q^{\\mathsf T}Q=I$，则 $Q$ 可逆、$Q^{-1}=Q^{\\mathsf T}$，且对任意 $\\mathbf u,\\mathbf v$ 有 $\\langle Q\\mathbf u,Q\\mathbf v\\rangle=\\langle\\mathbf u,\\mathbf v\\rangle$、$\\|Q\\mathbf v\\|=\\|\\mathbf v\\|$。这样的 $Q$ 称为正交矩阵。",
+          "proof": [
+            "$Q^{\\mathsf T}Q=I$ 说明 $Q$ 的列构成标准正交组，$n$ 个列向量线性无关，故 $Q$ 可逆。",
+            "在 $Q^{\\mathsf T}Q=I$ 两边右乘 $Q^{-1}$，得 $Q^{\\mathsf T}=Q^{-1}$。",
+            "$\\langle Q\\mathbf u,Q\\mathbf v\\rangle=(Q\\mathbf u)^{\\mathsf T}(Q\\mathbf v)=\\mathbf u^{\\mathsf T}Q^{\\mathsf T}Q\\mathbf v=\\mathbf u^{\\mathsf T}\\mathbf v$，长度的情形取 $\\mathbf u=\\mathbf v$ 即得。"
+          ],
+          "uses": [
+            "c8_3_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_3_2",
+          "note": "把任意基改造成标准正交基，就是 Gram–Schmidt 正交化。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_3",
+          "note": "把这些正交列排成矩阵，就是 QR 分解里的 $Q$。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_2",
+          "note": "正交组再加上单位化就是标准正交组。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "投影公式要用标准正交基写成求和。",
+          "kind": "dependency"
+        }
+      ]
+    },
+    "c8_3_2": {
+      "tex": "\\mathbf q_k=\\dfrac{\\mathbf v_k'}{\\|\\mathbf v_k'\\|}",
+      "glyph": "GS",
+      "what": "**Gram–Schmidt 正交化**是一个逐步修正的算法：从线性无关组 $\\mathbf v_1,\\ldots,\\mathbf v_n$ 出发，每处理一个向量，先减去它在已建好的正交方向上的投影，再单位化；得到标准正交组，且每一步张成的子空间不变。",
+      "origin": "格拉姆在 1883 年研究最小二乘与二次型时给出了这个构造，施密特在 1907 年把它用于积分方程，形成今天教科书里的形式。它的几何直觉更早：三维里就是从一个斜向量里扣掉它在已有方向上的影子，而影子正是{{c8_5_1|正交投影}}。QR 分解与 QR 迭代都建在它之上。",
+      "why": "随手取一组基，求坐标要解方程、做投影要解方程，舍入误差还会被放大；正交化只做减投影、除长度两类运算，代价 $O(n^3)$ 却数值稳定。若跳过它直接用原始基解最小二乘，法方程的条件数是原矩阵的平方，病态时解会完全失真——这正是实用中必须正交化的原因。",
+      "angles": [
+        "几何视角：每一步都是把新向量投影到已建好的正交方向上，再把影子减掉。",
+        "代数视角：它相当于对 $A$ 右乘一个上三角矩阵，把各列换成正交列，合起来就是 $A=QR$。",
+        "计算视角：经典 Gram–Schmidt 在浮点下会丢失正交性，实用中改用修正 Gram–Schmidt 或 Householder 反射。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_3_2a",
+          "type": "theorem",
+          "title": "定理：Gram–Schmidt 正交化",
+          "statement": "设 $\\mathbf v_1,\\ldots,\\mathbf v_n$ 线性无关。令 $\\mathbf q_1=\\mathbf v_1/\\|\\mathbf v_1\\|$，并对 $k=2,\\ldots,n$ 依次取 $\\mathbf v_k'=\\mathbf v_k-\\sum_{i=1}^{k-1}\\langle\\mathbf v_k,\\mathbf q_i\\rangle\\mathbf q_i$、$\\mathbf q_k=\\mathbf v_k'/\\|\\mathbf v_k'\\|$，则 $\\mathbf q_1,\\ldots,\\mathbf q_n$ 是标准正交组，且 $\\operatorname{span}\\{\\mathbf q_1,\\ldots,\\mathbf q_k\\}=\\operatorname{span}\\{\\mathbf v_1,\\ldots,\\mathbf v_k\\}$ 对每个 $k$ 成立。",
+          "proof": [
+            "$\\mathbf v_1\\neq\\mathbf 0$ 由线性无关保证，故 $\\mathbf q_1$ 有意义且 $\\|\\mathbf q_1\\|=1$。",
+            "对 $i<k$，$\\langle\\mathbf v_k',\\mathbf q_i\\rangle=\\langle\\mathbf v_k,\\mathbf q_i\\rangle-\\langle\\mathbf v_k,\\mathbf q_i\\rangle\\|\\mathbf q_i\\|^2=0$，所以 $\\mathbf v_k'$ 与已有的每个 $\\mathbf q_i$ 都正交。",
+            "$\\mathbf v_k'\\neq\\mathbf 0$：否则 $\\mathbf v_k$ 落在前 $k-1$ 个向量张成的空间里，与线性无关矛盾。",
+            "每一步只是把 $\\mathbf v_k$ 减去已有方向的组合，张成空间不变；单位化也不改变张成空间，故结论成立。",
+            "于是由{{c8_3_1|标准正交基}}的性质，新坐标可以直接由内积读出。"
+          ],
+          "uses": [
+            "c8_3_1",
+            "c8_5_1"
+          ]
+        },
+        {
+          "id": "t8_3_2b",
+          "type": "property",
+          "title": "性质：正交化保持张成空间",
+          "statement": "对每个 $k$，有 $\\operatorname{span}\\{\\mathbf q_1,\\ldots,\\mathbf q_k\\}=\\operatorname{span}\\{\\mathbf v_1,\\ldots,\\mathbf v_k\\}$，因此正交化不改变矩阵的列空间，只换了一组更好的基。",
+          "proof": [
+            "$\\mathbf q_k$ 是 $\\mathbf v_k$ 与前面若干 $\\mathbf q_i$ 的线性组合，而每个 $\\mathbf q_i$ 又是 $\\mathbf v_1,\\ldots,\\mathbf v_i$ 的组合，故 $\\mathbf q_k$ 落在 $\\operatorname{span}\\{\\mathbf v_1,\\ldots,\\mathbf v_k\\}$ 内。",
+            "反之 $\\mathbf v_k=\\mathbf v_k'+\\sum_{i<k}\\langle\\mathbf v_k,\\mathbf q_i\\rangle\\mathbf q_i$，右端都是 $\\mathbf q_1,\\ldots,\\mathbf q_k$ 的组合。",
+            "两个张成空间互相包含且维数相同，故相等。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_3_2c",
+          "type": "example",
+          "title": "例：把 $(1,1)$ 与 $(1,0)$ 正交化",
+          "statement": "取 $\\mathbf v_1=(1,1)$、$\\mathbf v_2=(1,0)$，正交化得 $\\mathbf q_1=\\frac{1}{\\sqrt2}(1,1)$、$\\mathbf q_2=\\frac{1}{\\sqrt2}(1,-1)$。",
+          "proof": [
+            "$\\|\\mathbf v_1\\|=\\sqrt2$，故 $\\mathbf q_1=(1,1)/\\sqrt2$。",
+            "$\\langle\\mathbf v_2,\\mathbf q_1\\rangle=1/\\sqrt2$，于是 $\\mathbf v_2'=(1,0)-\\frac{1}{\\sqrt2}\\cdot\\frac{1}{\\sqrt2}(1,1)=\\left(\\tfrac12,-\\tfrac12\\right)$。",
+            "$\\|\\mathbf v_2'\\|=1/\\sqrt2$，单位化得 $\\mathbf q_2=(1,-1)/\\sqrt2$；直接验算 $\\langle\\mathbf q_1,\\mathbf q_2\\rangle=0$。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_3_1",
+          "note": "正交化的目标就是造出标准正交基。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_3",
+          "note": "把每一步的系数收集起来就得到 $R$。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "每一步减去的正是投影。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_2",
+          "note": "正交化后长度可以直接用勾股定理相加。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_3_3": {
+      "tex": "A=QR,\\ Q^{\\mathsf T}Q=I",
+      "glyph": "A=QR",
+      "what": "把矩阵写成 $A=QR$，其中 $Q$ 的列标准正交、$R$ 是上三角矩阵，就叫 **QR 分解**。它是 Gram–Schmidt 正交化的矩阵形式：$Q$ 记录正交化后的方向，$R$ 记录每一步用掉了多少系数。",
+      "origin": "正交三角化的算法来自 Gram–Schmidt（Gram 1883、Schmidt 1907）。把它写成 $A=QR$ 并用于数值计算，是 20 世纪中叶数值线性代数成型时的事：Householder 在 1958 年提出用反射矩阵做正交三角化，比经典 Gram–Schmidt 稳定得多。此后 QR 成为解最小二乘与求特征值（QR 迭代）的标准工具。",
+      "why": "直接构造 $A^{\\mathsf T}A$ 会把条件数平方，病态矩阵上解几乎不可用；有了 $A=QR$，最小二乘变成解上三角方程 $R\\hat{\\mathbf x}=Q^{\\mathsf T}\\mathbf b$，条件数不再平方，而 $Q^{\\mathsf T}\\mathbf b$ 只是一次旋转，不会放大误差。少了这一步，很多拟合问题在双精度下也会丢掉全部有效数字。",
+      "angles": [
+        "几何视角：$Q$ 是一组正交轴，$R$ 记录原来各列在这组轴上的坐标。",
+        "代数视角：它把 $A$ 分解成正交乘上三角，与 LU 分解并列，但保留了长度信息。",
+        "计算视角：Householder 版无条件稳定，是工程库（如 LAPACK）的默认选择。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_3_3a",
+          "type": "theorem",
+          "title": "定理：QR 分解的存在唯一性",
+          "statement": "设 $A\\in\\mathbb R^{m\\times n}$ 列满秩（$m\\ge n$），则存在列标准正交的 $Q\\in\\mathbb R^{m\\times n}$ 与对角元全正的上三角矩阵 $R\\in\\mathbb R^{n\\times n}$，使 $A=QR$；这样的分解唯一。",
+          "proof": [
+            "列满秩保证 Gram–Schmidt 过程中每个 $\\mathbf v_k'$ 非零，可以单位化，于是得到列标准正交的 $Q$。",
+            "把 $\\mathbf a_k=\\sum_{i\\le k}r_{ik}\\mathbf q_i$ 的系数 $r_{ik}=\\langle\\mathbf a_k,\\mathbf q_i\\rangle$ 按列排成 $R$，它恰是上三角，且 $r_{kk}=\\|\\mathbf a_k'\\|>0$。",
+            "存在性由此得证：$A=QR$ 只是把每一步的线性组合关系写成矩阵。",
+            "唯一性：$A^{\\mathsf T}A=R^{\\mathsf T}R$ 是正定矩阵的 Cholesky 分解，而 Cholesky 分解唯一，故 $R$ 唯一，$Q=AR^{-1}$ 也随之唯一。"
+          ],
+          "uses": [
+            "c8_3_2",
+            "c8_3_1"
+          ]
+        },
+        {
+          "id": "t8_3_3b",
+          "type": "property",
+          "title": "性质：用 QR 解最小二乘",
+          "statement": "若 $A=QR$ 且 $A$ 列满秩，则最小二乘问题 $\\min_{\\mathbf x}\\|A\\mathbf x-\\mathbf b\\|_2$ 的解满足 $R\\hat{\\mathbf x}=Q^{\\mathsf T}\\mathbf b$，不需要构造 $A^{\\mathsf T}A$。",
+          "proof": [
+            "$\\|A\\mathbf x-\\mathbf b\\|_2=\\|QR\\mathbf x-\\mathbf b\\|_2$，而乘正交矩阵不改变长度。",
+            "把 $\\mathbf b$ 拆成落在 $\\operatorname{col}Q$ 内与正交于它的两部分，只有前者能被 $QR\\mathbf x$ 影响。",
+            "令投影部分相等即得 $R\\mathbf x=Q^{\\mathsf T}\\mathbf b$；$R$ 可逆，解唯一。"
+          ],
+          "uses": [
+            "c8_5_1",
+            "c8_6_2"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_3_2",
+          "note": "QR 就是 Gram–Schmidt 的矩阵写法。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "$Q$ 的列是标准正交基。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_6_2",
+          "note": "QR 是数值上解正规方程的稳定途径。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_2",
+          "note": "它也给出不求逆的投影矩阵算法。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_4_1": {
+      "tex": "W^{\\perp}=\\{\\mathbf x:\\mathbf x\\perp W\\}",
+      "glyph": "W⊥",
+      "what": "设 $W$ 是内积空间 $V$ 的子空间，所有与 $W$ 中每个向量都正交的向量组成 $W^{\\perp}$，称为 $W$ 的**正交补**。它本身是子空间，并且与 $W$ 只交于零向量；有限维时 $V=W\\oplus W^{\\perp}$。",
+      "origin": "正交补是 20 世纪初泛函分析的产物。Fredholm 与 Riesz 研究积分方程时发现：方程 $A\\mathbf x=\\mathbf b$ 可解的充要条件是 $\\mathbf b$ 与齐次方程的解空间正交。把这一现象表述成子空间与其正交补的分解，就成了 Fredholm 择一性的几何版本，也是后来投影定理的雏形。",
+      "why": "没有正交补，垂直方向上有多少自由度就说不清：$W$ 的约束占掉了几个方向、还剩几个方向可动，无法计数。更实际的是，$A\\mathbf x=\\mathbf b$ 可解当且仅当 $\\mathbf b\\perp\\ker A^{\\mathsf T}$；没有正交补的语言，这条判据只能写成秩相等，看不出几何含义，也推广不到最小二乘与无穷维。",
+      "angles": [
+        "几何视角：三维里 $W$ 是过原点的平面，$W^{\\perp}$ 就是它的法线方向。",
+        "代数视角：若 $W=\\operatorname{col}A$，则 $W^{\\perp}=\\ker A^{\\mathsf T}$，列空间与左零空间由此配对。",
+        "分析视角：正交多项式就是把 $1,x,x^2,\\ldots$ 逐个减去它在前面几个方向上投影的结果，步骤与 Gram–Schmidt 一模一样。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_4_1a",
+          "type": "definition",
+          "title": "定义：正交补",
+          "statement": "设 $W$ 是内积空间 $V$ 的子空间，集合 $W^{\\perp}=\\{\\mathbf x\\in V:\\langle\\mathbf x,\\mathbf w\\rangle=0,\\ \\forall\\mathbf w\\in W\\}$ 称为 $W$ 的正交补。",
+          "proof": [
+            "零向量属于 $W^{\\perp}$，因为 $\\langle\\mathbf 0,\\mathbf w\\rangle=0$，所以它非空。",
+            "若 $\\mathbf x,\\mathbf y\\in W^{\\perp}$、$c\\in\\mathbb R$，则 $\\langle\\mathbf x+c\\mathbf y,\\mathbf w\\rangle=0$，故对加法与数乘封闭，是子空间。",
+            "正交补只依赖内积，因此换一个内积就换一个正交补——它不是集合 $W$ 自身的性质。"
+          ],
+          "uses": []
+        },
+        {
+          "id": "t8_4_1b",
+          "type": "theorem",
+          "title": "定理：正交补与 $W$ 只交于零",
+          "statement": "$W$ 与 $W^{\\perp}$ 都是子空间，且 $W\\cap W^{\\perp}=\\{\\mathbf 0\\}$。",
+          "proof": [
+            "$W$ 是子空间是假设；$W^{\\perp}$ 的封闭性在定义处已经验证。",
+            "若 $\\mathbf x\\in W\\cap W^{\\perp}$，则 $\\langle\\mathbf x,\\mathbf x\\rangle=0$，由正定性得 $\\mathbf x=\\mathbf 0$。",
+            "所以两个子空间只共享零向量，它们的和是直和，这就引出{{c8_4_2|正交分解}}。"
+          ],
+          "uses": [
+            "c8_4_2"
+          ]
+        },
+        {
+          "id": "t8_4_1c",
+          "type": "theorem",
+          "title": "定理：列空间的正交补是左零空间",
+          "statement": "设 $A\\in\\mathbb R^{m\\times n}$，则 $(\\operatorname{col}A)^{\\perp}=\\ker A^{\\mathsf T}$，且 $\\operatorname{rank}A+\\dim\\ker A^{\\mathsf T}=m$。",
+          "proof": [
+            "$\\mathbf x\\in(\\operatorname{col}A)^{\\perp}$ 当且仅当 $\\mathbf x$ 与 $A$ 的每一列正交，即 $A^{\\mathsf T}\\mathbf x=\\mathbf 0$。",
+            "这正是 $\\mathbf x\\in\\ker A^{\\mathsf T}$ 的定义，于是两个集合相等。",
+            "取维数即得 $\\operatorname{rank}A+\\dim\\ker A^{\\mathsf T}=m$，这是秩-零化度定理在转置上的版本。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_4_2",
+          "note": "正交补与子空间拼成直和，就是正交分解。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_2_1",
+          "note": "正交的定义是正交补的语言基础。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "投影的残差恰好落在正交补里。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "有标准正交基，正交补的基可以直接挑出来。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_4_2": {
+      "tex": "V=W\\oplus W^{\\perp}",
+      "glyph": "W⊕W⊥",
+      "what": "**正交分解**说：有限维内积空间中，任何向量都能唯一地写成「在 $W$ 内」的部分加「在 $W^{\\perp}$ 内」的部分，即 $V=W\\oplus W^{\\perp}$。它把向量拆成可解释部分与残差，是投影与最小二乘的骨架。",
+      "origin": "19 世纪的最小二乘已经在做这件事——把观测数据拆成模型能解释的部分与残差（Legendre 1805、Gauss 1809），只是当时没有用空间分解的语言。20 世纪 Hilbert 空间的投影定理把它推广到闭子空间，成为泛函分析的基石：最佳逼近的存在唯一性正是这条分解的直接推论。",
+      "why": "如果不做正交分解，近似就没有唯一定义：给定 $W$，$\\mathbf b$ 可以有无数种看起来差不多的拆法，残差可以任意分配。正交分解要求残差与整个 $W$ 垂直，才把最佳点钉死；最小二乘的拟合值唯一、平方和能拆成两项，都是这条定理的后果。",
+      "angles": [
+        "几何视角：三维里把向量拆成平面内的分量与法向分量，两者互不影响。",
+        "代数视角：$V=W\\oplus W^{\\perp}$ 给出直和结构，线性映射在这组分解下呈块对角。",
+        "统计视角：观测值等于拟合值加残差，且总平方和等于回归平方和加残差平方和，正是这条分解的数值版本。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_4_2a",
+          "type": "theorem",
+          "title": "定理：正交分解定理",
+          "statement": "设 $W$ 是有限维内积空间 $V$ 的子空间，则 $V=W\\oplus W^{\\perp}$：每个 $\\mathbf v\\in V$ 都可唯一地写成 $\\mathbf v=\\mathbf w+\\mathbf z$，其中 $\\mathbf w\\in W$、$\\mathbf z\\in W^{\\perp}$。",
+          "proof": [
+            "取 $W$ 的标准正交基 $\\mathbf q_1,\\ldots,\\mathbf q_k$，令 $\\mathbf w=\\sum_{i=1}^k\\langle\\mathbf v,\\mathbf q_i\\rangle\\mathbf q_i\\in W$、$\\mathbf z=\\mathbf v-\\mathbf w$。",
+            "对每个 $\\mathbf q_j$，$\\langle\\mathbf z,\\mathbf q_j\\rangle=\\langle\\mathbf v,\\mathbf q_j\\rangle-\\langle\\mathbf v,\\mathbf q_j\\rangle=0$，故 $\\mathbf z$ 与 $W$ 的一组基正交，从而 $\\mathbf z\\in W^{\\perp}$。",
+            "存在性得证；唯一性：若 $\\mathbf v=\\mathbf w_1+\\mathbf z_1=\\mathbf w_2+\\mathbf z_2$，则 $\\mathbf w_1-\\mathbf w_2=\\mathbf z_2-\\mathbf z_1\\in W\\cap W^{\\perp}=\\{\\mathbf 0\\}$。",
+            "所以 $\\mathbf w_1=\\mathbf w_2$、$\\mathbf z_1=\\mathbf z_2$；顺带得到 $\\dim W+\\dim W^{\\perp}=\\dim V$。"
+          ],
+          "uses": [
+            "c8_4_1",
+            "c8_3_1"
+          ]
+        },
+        {
+          "id": "t8_4_2b",
+          "type": "corollary",
+          "title": "推论：维数公式",
+          "statement": "$\\dim W+\\dim W^{\\perp}=\\dim V$。",
+          "proof": [
+            "由直和分解，$V$ 的一组基可由 $W$ 的基与 $W^{\\perp}$ 的基拼成。",
+            "两部分只交于零向量，拼起来线性无关；它们又张成整个 $V$，所以构成基。",
+            "数一数个数即得维数公式，这也是「约束一个方向就释放一个方向」的定量版本。"
+          ],
+          "uses": [
+            "c8_4_1"
+          ]
+        },
+        {
+          "id": "t8_4_2c",
+          "type": "example",
+          "title": "例：三维中的正交分解",
+          "statement": "在 $\\mathbb R^3$ 中取 $W=\\operatorname{span}\\{(1,0,0),(0,1,0)\\}$，则 $W^{\\perp}=\\operatorname{span}\\{(0,0,1)\\}$，向量 $(2,3,4)$ 唯一分解为 $(2,3,0)+(0,0,4)$。",
+          "proof": [
+            "$W$ 是 $xy$ 平面，与它正交的方向只能是 $z$ 轴，故 $W^{\\perp}=\\operatorname{span}\\{(0,0,1)\\}$。",
+            "把 $(2,3,4)$ 的 $z$ 分量单独拿出，前两个分量落在 $W$ 内。",
+            "两部分维数 $2+1=3$ 与定理一致；又因 $W^{\\perp}$ 只有一个方向，这个拆法必然唯一。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_4_1",
+          "note": "正交分解就是把正交补与子空间拼起来。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "投影正是这个分解里的 $W$ 分量。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_6_1",
+          "note": "最小二乘就是把 $\\mathbf b$ 分解成列空间分量与残差。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_5_1": {
+      "tex": "P_W\\mathbf v=QQ^{\\mathsf T}\\mathbf v",
+      "glyph": "proj",
+      "what": "**正交投影**把向量映到子空间 $W$ 中离它最近的点：$\\operatorname{proj}_W\\mathbf v\\in W$ 且 $\\mathbf v-\\operatorname{proj}_W\\mathbf v\\perp W$。它既是几何上的影子，也是最小二乘问题的解——两者本来就是同一件事。",
+      "origin": "投影的思想在测量学里很早就有了：把一条测量值折算到模型允许的方向上。1805 年勒让德发表最小二乘，1809 年高斯用它在天体轨道计算中处理超定观测；他们做的事，几何上就是把数据向量投影到由模型列向量张成的子空间。20 世纪 Hilbert 空间的投影定理把它推广到无穷维，成为最佳逼近理论的基础。",
+      "why": "如果只凭「看起来差不多」，就没有判据：给定一个 $\\mathbf p\\in W$，你无法确认它已经是最接近的那个点，更无法证明最优或估计误差。正交投影把「最近」翻译成可检验的条件 $\\mathbf v-\\mathbf p\\perp W$，这才有了算法；缺了它，最小二乘只能试错，投影矩阵的公式也推不出来。",
+      "angles": [
+        "几何视角：投影就是朝子空间的正上方落影，残差恰是法向分量，与影子的位置无关。",
+        "代数视角：投影是线性映射，满足 $P^2=P$、$P^{\\mathsf T}=P$，把空间拆成 $W$ 与 $W^{\\perp}$ 两块。",
+        "统计视角：投影给出最小二乘拟合值 $\\hat{\\mathbf y}$，残差与设计矩阵的列空间正交。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_5_1a",
+          "type": "theorem",
+          "title": "定理：最佳逼近定理",
+          "statement": "设 $W$ 是有限维内积空间的子空间，$\\mathbf v$ 给定。则 $\\mathbf p\\in W$ 是 $W$ 中离 $\\mathbf v$ 最近的点（即 $\\|\\mathbf v-\\mathbf p\\|\\le\\|\\mathbf v-\\mathbf w\\|$ 对一切 $\\mathbf w\\in W$ 成立）当且仅当 $\\mathbf v-\\mathbf p\\perp W$；这样的 $\\mathbf p$ 存在且唯一。",
+          "proof": [
+            "若 $\\mathbf v-\\mathbf p\\perp W$，对任意 $\\mathbf w\\in W$ 写 $\\mathbf v-\\mathbf w=(\\mathbf v-\\mathbf p)+(\\mathbf p-\\mathbf w)$。",
+            "其中 $\\mathbf v-\\mathbf p\\perp W$、$\\mathbf p-\\mathbf w\\in W$，由{{c8_2_2|勾股定理}} $\\|\\mathbf v-\\mathbf w\\|^2=\\|\\mathbf v-\\mathbf p\\|^2+\\|\\mathbf p-\\mathbf w\\|^2\\ge\\|\\mathbf v-\\mathbf p\\|^2$。",
+            "等号只在 $\\mathbf p=\\mathbf w$ 时成立，所以 $\\mathbf p$ 是唯一的最近点。",
+            "反过来，若存在 $\\mathbf u\\in W$ 使 $\\langle\\mathbf v-\\mathbf p,\\mathbf u\\rangle\\neq0$，则 $\\|\\mathbf v-\\mathbf p-t\\mathbf u\\|^2$ 在 $t=0$ 处对 $t$ 的导数为 $-2\\langle\\mathbf v-\\mathbf p,\\mathbf u\\rangle\\neq0$，沿 $\\mathbf u$ 稍作移动就更近，矛盾。"
+          ],
+          "uses": [
+            "c8_2_2",
+            "c8_4_2"
+          ]
+        },
+        {
+          "id": "t8_5_1b",
+          "type": "theorem",
+          "title": "定理：投影的构造公式",
+          "statement": "若 $\\mathbf q_1,\\ldots,\\mathbf q_k$ 是 $W$ 的标准正交基，则 $\\operatorname{proj}_W\\mathbf v=\\sum_{i=1}^k\\langle\\mathbf v,\\mathbf q_i\\rangle\\mathbf q_i$。",
+          "proof": [
+            "令 $\\mathbf p=\\sum_i\\langle\\mathbf v,\\mathbf q_i\\rangle\\mathbf q_i$，它是 $W$ 的基向量的线性组合，因而属于 $W$。",
+            "对每个 $\\mathbf q_j$，$\\langle\\mathbf v-\\mathbf p,\\mathbf q_j\\rangle=\\langle\\mathbf v,\\mathbf q_j\\rangle-\\langle\\mathbf v,\\mathbf q_j\\rangle=0$，故残差与 $W$ 正交。",
+            "由最佳逼近定理，这个 $\\mathbf p$ 就是正交投影。"
+          ],
+          "uses": [
+            "c8_3_1",
+            "t8_5_1a"
+          ]
+        },
+        {
+          "id": "t8_5_1c",
+          "type": "property",
+          "title": "性质：投影与正交补互补",
+          "statement": "$\\mathbf v=\\operatorname{proj}_W\\mathbf v+\\operatorname{proj}_{W^{\\perp}}\\mathbf v$，且 $\\operatorname{proj}_{W^{\\perp}}\\mathbf v=\\mathbf v-\\operatorname{proj}_W\\mathbf v$。",
+          "proof": [
+            "由{{c8_4_2|正交分解}}，$\\mathbf v$ 可以唯一拆成 $W$ 与 $W^{\\perp}$ 中的两个分量。",
+            "$\\mathbf v-\\operatorname{proj}_W\\mathbf v$ 与 $W$ 正交，即属于 $W^{\\perp}$，它就是 $\\mathbf v$ 在 $W^{\\perp}$ 上的投影。",
+            "于是两个投影算子相加恰好是恒等映射。"
+          ],
+          "uses": [
+            "c8_4_2"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_4_2",
+          "note": "投影等于正交分解里的 $W$ 分量。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_2",
+          "note": "投影是线性映射，因此有投影矩阵。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_6_1",
+          "note": "最小二乘的解就是投影的原像。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_1",
+          "note": "投影公式用标准正交基写成求和。",
+          "kind": "dependency"
+        }
+      ]
+    },
+    "c8_5_2": {
+      "tex": "P=A(A^{\\mathsf T}A)^{-1}A^{\\mathsf T}",
+      "glyph": "P²=P",
+      "what": "若矩阵 $P$ 表示到某个子空间 $W$ 的正交投影，就称 $P$ 为**投影矩阵**。它的代数特征是 $P^2=P$（幂等）与 $P^{\\mathsf T}=P$（对称）；反过来，满足这两条的矩阵一定是到某个子空间的正交投影。",
+      "origin": "幂等矩阵被系统研究，与 20 世纪的算子理论有关：von Neumann 在 1930 年代用投影算子表示量子测量，把幂等加自伴当作投影的公理化刻画。同一时期统计学把最小二乘写成 $\\hat{\\mathbf y}=H\\mathbf y$，其中 $H=A(A^{\\mathsf T}A)^{-1}A^{\\mathsf T}$，投影矩阵从此成为回归分析的基本对象。",
+      "why": "没有 $P^2=P$ 与 $P^{\\mathsf T}=P$ 这两条判据，拿到一个矩阵无法判断它是否表示投影；更糟的是，用非正交的斜投影算最小二乘，残差不再垂直，误差平方和不再最小。另一方面，显式写 $A(A^{\\mathsf T}A)^{-1}A^{\\mathsf T}$ 要求逆，病态时数值不可用，实践中必须换成 QR 或 SVD。",
+      "angles": [
+        "几何视角：$P$ 把整个空间压扁到 $W$ 上，$I-P$ 把同一向量压到 $W^{\\perp}$ 上，两块拼回来正是原向量。",
+        "代数视角：幂等且对称，等价于可正交对角化，且特征值只有 0 与 1。",
+        "计算视角：$\\operatorname{tr}P=\\operatorname{rank}P=\\dim W$，只数迹这一个数就知道投影压到了几维，比求秩便宜。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_5_2a",
+          "type": "theorem",
+          "title": "定理：投影矩阵的刻画",
+          "statement": "方阵 $P$ 是到某子空间的正交投影矩阵，当且仅当 $P^2=P$ 且 $P^{\\mathsf T}=P$。",
+          "proof": [
+            "必要性：$P^2=P$ 来自「投影两次等于投影一次」；对称性这样看：$P\\mathbf u\\in W$、$\\mathbf v-P\\mathbf v\\in W^{\\perp}$，故 $\\langle P\\mathbf u,\\mathbf v-P\\mathbf v\\rangle=0$。",
+            "把 $\\mathbf v=\\mathbf w+P\\mathbf v$（$\\mathbf w\\in W^{\\perp}$）与 $\\mathbf u=\\mathbf z+P\\mathbf u$（$\\mathbf z\\in W^{\\perp}$）分别代入两边，都只剩 $\\langle P\\mathbf u,P\\mathbf v\\rangle$，即 $\\langle P\\mathbf u,\\mathbf v\\rangle=\\langle\\mathbf u,P\\mathbf v\\rangle$，故 $P^{\\mathsf T}=P$。",
+            "充分性：$P^2=P$ 说明 $P$ 在 $\\operatorname{col}P$ 上是恒等映射，在 $\\ker P$ 上是零映射。",
+            "对称性给出 $\\ker P=(\\operatorname{col}P)^{\\perp}$，于是 $\\mathbf v-P\\mathbf v\\in\\ker P$ 与 $\\operatorname{col}P$ 正交。",
+            "所以 $P$ 正是到 $\\operatorname{col}P$ 的正交投影。"
+          ],
+          "uses": [
+            "c8_5_1",
+            "c8_4_1"
+          ]
+        },
+        {
+          "id": "t8_5_2b",
+          "type": "property",
+          "title": "性质：迹与秩",
+          "statement": "投影矩阵 $P$ 满足 $\\operatorname{rank}P=\\operatorname{tr}P=\\dim W$，且 $I-P$ 是到 $W^{\\perp}$ 的投影矩阵。",
+          "proof": [
+            "取 $W$ 的标准正交基 $\\mathbf q_1,\\ldots,\\mathbf q_k$，再取 $W^{\\perp}$ 的标准正交基 $\\mathbf q_{k+1},\\ldots,\\mathbf q_n$，两组拼起来是 $V$ 的一组标准正交基。",
+            "对 $\\mathbf q_i\\in W$ 有 $P\\mathbf q_i=\\mathbf q_i$；对 $\\mathbf q_i\\in W^{\\perp}$，$P\\mathbf q_i\\in W$ 而 $\\mathbf q_i-P\\mathbf q_i\\in W^{\\perp}$，故 $P\\mathbf q_i\\in W\\cap W^{\\perp}=\\{\\mathbf 0\\}$。",
+            "迹与基无关，$\\operatorname{tr}P=\\sum_{i=1}^{n}\\langle P\\mathbf q_i,\\mathbf q_i\\rangle$：前 $k$ 项各为 $1$、后 $n-k$ 项为 $0$，于是 $\\operatorname{tr}P=k=\\dim W$。",
+            "同一组基下 $P$ 的矩阵是对角元为 $k$ 个 $1$、其余为 $0$ 的对角阵，所以 $\\operatorname{rank}P=k=\\dim W$，特征值只能是 $0$ 或 $1$。",
+            "又 $(I-P)^2=I-2P+P^2=I-P$、$(I-P)^{\\mathsf T}=I-P$，由判据 $I-P$ 也是投影矩阵，且投影到 $W^{\\perp}$。"
+          ],
+          "uses": [
+            "t8_5_2a"
+          ]
+        },
+        {
+          "id": "t8_5_2c",
+          "type": "example",
+          "title": "例：一维投影矩阵",
+          "statement": "到 $\\operatorname{span}\\{\\mathbf a\\}$（$\\mathbf a\\neq\\mathbf 0$）的正交投影矩阵是 $P=\\dfrac{\\mathbf a\\mathbf a^{\\mathsf T}}{\\mathbf a^{\\mathsf T}\\mathbf a}$。",
+          "proof": [
+            "对任意 $\\mathbf v$，$P\\mathbf v=\\mathbf a\\dfrac{\\mathbf a^{\\mathsf T}\\mathbf v}{\\mathbf a^{\\mathsf T}\\mathbf a}$，是 $\\mathbf a$ 的倍数，落在子空间内。",
+            "$P^2=\\dfrac{\\mathbf a\\mathbf a^{\\mathsf T}\\mathbf a\\mathbf a^{\\mathsf T}}{(\\mathbf a^{\\mathsf T}\\mathbf a)^2}=P$，因为分子中的 $\\mathbf a^{\\mathsf T}\\mathbf a$ 是数，可以约掉一个。",
+            "$P^{\\mathsf T}=P$ 直接由定义看出；由判据它是正交投影，且 $\\operatorname{tr}P=1$ 与一维相符。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_5_1",
+          "note": "投影矩阵是投影的坐标表示。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_4_1",
+          "note": "正交性判据要用到正交补。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_6_2",
+          "note": "正规方程的解可以写成投影矩阵的形式。",
+          "kind": "related"
+        },
+        {
+          "target": "c8_3_3",
+          "note": "QR 给出不求逆的投影算法。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_6_1": {
+      "tex": "\\min_{\\mathbf x}\\|A\\mathbf x-\\mathbf b\\|_2",
+      "glyph": "min‖Ax−b‖",
+      "what": "当 $A\\mathbf x=\\mathbf b$ 无解时，**最小二乘问题**改为求使残差范数 $\\|A\\mathbf x-\\mathbf b\\|_2$ 最小的 $\\hat{\\mathbf x}$。它把精确满足每个方程换成整体偏差的平方和最小，是超定方程组的默认回答方式。",
+      "origin": "这个问题诞生于天文与测地。1801 年皮亚齐观测到谷神星后很快丢失目标，高斯用一组观测拟合轨道并预测了它的位置；1805 年勒让德在《确定彗星轨道的新方法》中首次公开发表最小二乘，1809 年高斯在《天体运动论》中系统论述并声称自己更早使用。两人面对的是同一件事：方程比未知量多、数据有误差，只能求整体最接近。",
+      "why": "硬解超定方程组只会得到无解这个结论，然后呢？删掉几个方程？删哪几个？换一组数据结论就变。最小二乘给出唯一、可复现的选择，并且有概率解释：误差独立同分布、零均值同方差时，它是最佳线性无偏估计（高斯–马尔可夫定理）。没有它，实验数据的拟合只能靠手感。",
+      "angles": [
+        "几何视角：$A\\mathbf x$ 取遍列空间，最小二乘就是在这个子空间里找离 $\\mathbf b$ 最近的点，也就是{{c8_5_1|正交投影}}。",
+        "统计视角：残差平方和最小，在正态误差假设下等价于极大似然估计。",
+        "计算视角：正规方程把问题化成 $n\\times n$ 方程组，但条件数被平方；实用中改用 QR 或 SVD。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_6_1a",
+          "type": "definition",
+          "title": "定义：最小二乘问题与残差",
+          "statement": "设 $A\\in\\mathbb R^{m\\times n}$、$\\mathbf b\\in\\mathbb R^m$。最小二乘问题指求 $\\hat{\\mathbf x}$ 使 $\\|A\\hat{\\mathbf x}-\\mathbf b\\|_2=\\min_{\\mathbf x}\\|A\\mathbf x-\\mathbf b\\|_2$；向量 $\\mathbf r=A\\hat{\\mathbf x}-\\mathbf b$ 称为残差向量。",
+          "proof": [
+            "当方程组相容时最小值为 0，最小二乘解就是普通解，所以它是「解」的推广。",
+            "当方程组不相容时最小值大于 0，问题变成在列空间里找最近点。",
+            "目标函数是凸二次函数，局部最小即全局最小；解是否唯一取决于 $A$ 的列是否线性无关。"
+          ],
+          "uses": [
+            "c1_1_3"
+          ]
+        },
+        {
+          "id": "t8_6_1b",
+          "type": "theorem",
+          "title": "定理：最小二乘解就是投影的原像",
+          "statement": "$\\hat{\\mathbf x}$ 是最小二乘解，当且仅当 $A\\hat{\\mathbf x}=\\operatorname{proj}_{\\operatorname{col}A}\\mathbf b$。",
+          "proof": [
+            "$A\\mathbf x$ 取遍 $\\operatorname{col}A$，所以最小化 $\\|A\\mathbf x-\\mathbf b\\|$ 等价于在 $\\operatorname{col}A$ 中找离 $\\mathbf b$ 最近的点。",
+            "由{{c8_5_1|最佳逼近定理}}，这个最近点唯一，就是 $\\operatorname{proj}_{\\operatorname{col}A}\\mathbf b$。",
+            "投影点必落在 $\\operatorname{col}A$ 内，所以取任一满足 $A\\hat{\\mathbf x}=\\operatorname{proj}_{\\operatorname{col}A}\\mathbf b$ 的 $\\hat{\\mathbf x}$ 即可，最小二乘问题一定有解。",
+            "若 $A$ 列满秩，从 $\\mathbb R^n$ 到 $\\operatorname{col}A$ 的映射是双射，$\\hat{\\mathbf x}$ 唯一；否则有无穷多个解，但残差仍唯一。"
+          ],
+          "uses": [
+            "c8_5_1",
+            "c8_4_2"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c1_1_3",
+          "note": "只有承认无解是常态，才会把求解改成求最近。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_1",
+          "note": "最小二乘的几何本质就是正交投影。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_6_2",
+          "note": "求最优解的具体算法由正规方程给出。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_4_2",
+          "note": "残差与拟合值构成一次正交分解。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c8_6_2": {
+      "tex": "A^{\\mathsf T}A\\hat{\\mathbf x}=A^{\\mathsf T}\\mathbf b",
+      "glyph": "AᵀAx=Aᵀb",
+      "what": "**正规方程**是使残差平方和最小的 $\\hat{\\mathbf x}$ 必须满足的方程组：$A^{\\mathsf T}A\\hat{\\mathbf x}=A^{\\mathsf T}\\mathbf b$。来历只有一句几何话——残差与 $A$ 的列空间正交，即与每一列正交。",
+      "origin": "normal 在这里指法向，不是正常：残差与子空间垂直，方程才正规。这套方程在 19 世纪随最小二乘一起出现（Legendre 1805、Gauss 1809），当时被直接当作误差方程写出。20 世纪线性代数把它重新解释成投影的正交条件，$\\mathbf b$ 到列空间的投影条件由此有了矩阵写法。",
+      "why": "如果跳过它，随手取一个误差看起来不大的解，它不满足正交条件，换一组数据会得到完全不同的答案，也无法证明最优。另一方面必须知道它的边界：$A$ 的列近似相关时 $A^{\\mathsf T}A$ 接近奇异，条件数被平方，正规方程在浮点下会放大误差——这正是实践中改用 QR 的原因。",
+      "angles": [
+        "几何视角：$\\mathbf b-A\\hat{\\mathbf x}\\perp\\operatorname{col}A$，正规方程就是这条正交条件的坐标写法。",
+        "代数视角：它把最小化一个二次函数化成解一个线性方程组，$A^{\\mathsf T}A$ 对称半正定。",
+        "计算视角：显式构造 $A^{\\mathsf T}A$ 会把条件数平方，所以数值上更常用 QR 或 SVD 得到同一个 $\\hat{\\mathbf x}$。"
+      ],
+      "theorems": [
+        {
+          "id": "t8_6_2a",
+          "type": "theorem",
+          "title": "定理：正规方程",
+          "statement": "对 $A\\in\\mathbb R^{m\\times n}$ 与 $\\mathbf b\\in\\mathbb R^m$：$\\hat{\\mathbf x}$ 是最小二乘解，当且仅当 $A^{\\mathsf T}A\\hat{\\mathbf x}=A^{\\mathsf T}\\mathbf b$。",
+          "proof": [
+            "记 $S(\\mathbf x)=\\|A\\mathbf x-\\mathbf b\\|^2=\\mathbf x^{\\mathsf T}A^{\\mathsf T}A\\mathbf x-2\\mathbf b^{\\mathsf T}A\\mathbf x+\\mathbf b^{\\mathsf T}\\mathbf b$。",
+            "求梯度得 $\\nabla S=2A^{\\mathsf T}A\\mathbf x-2A^{\\mathsf T}\\mathbf b$，令其为零即得正规方程。",
+            "$S$ 是凸二次函数，驻点就是全局最小点；几何上 $A^{\\mathsf T}(\\mathbf b-A\\hat{\\mathbf x})=\\mathbf 0$ 表示残差与 $A$ 的每一列正交。",
+            "微积分与几何两条路线给出同一组方程，说明「最小」与「正交」在这里是同一件事。"
+          ],
+          "uses": [
+            "c8_4_1",
+            "c8_5_1"
+          ]
+        },
+        {
+          "id": "t8_6_2b",
+          "type": "property",
+          "title": "性质：$A^{\\mathsf T}A$ 的半正定性与解的唯一性",
+          "statement": "$A^{\\mathsf T}A$ 对称半正定；当 $A$ 列满秩时它正定，正规方程有唯一解 $\\hat{\\mathbf x}=(A^{\\mathsf T}A)^{-1}A^{\\mathsf T}\\mathbf b$。",
+          "proof": [
+            "$(A^{\\mathsf T}A)^{\\mathsf T}=A^{\\mathsf T}A$；又 $\\mathbf x^{\\mathsf T}A^{\\mathsf T}A\\mathbf x=\\|A\\mathbf x\\|^2\\ge0$，故半正定。",
+            "若 $A$ 列满秩，$A\\mathbf x=\\mathbf 0$ 只有零解，故 $\\mathbf x\\neq\\mathbf 0$ 时 $\\|A\\mathbf x\\|^2>0$，$A^{\\mathsf T}A$ 正定、可逆。",
+            "于是正规方程有唯一解；但直接求逆会把条件数平方，实际计算用 QR 或 SVD 更稳。"
+          ],
+          "uses": [
+            "c8_3_3"
+          ]
+        },
+        {
+          "id": "t8_6_2c",
+          "type": "example",
+          "title": "例：用正规方程拟合一条直线",
+          "statement": "用直线 $y=a+bx$ 拟合三点 $(0,1),(1,3),(2,4)$，正规方程给出 $a=\\frac76$、$b=\\frac32$，残差平方和为 $\\frac16$。",
+          "proof": [
+            "把三点代入得超定方程组 $a=1$、$a+b=3$、$a+2b=4$；正规方程为 $3a+3b=8$、$3a+5b=11$。",
+            "解得 $b=\\frac32$、$a=\\frac76$。",
+            "三个拟合值为 $\\frac76,\\frac83,\\frac{25}{6}$，残差为 $-\\frac16,\\frac13,-\\frac16$，平方和 $=\\frac1{36}+\\frac19+\\frac1{36}=\\frac16$。",
+            "这个残差不可能再小：任何其他 $a,b$ 都让平方和严格变大。"
+          ],
+          "uses": [
+            "t8_6_2a"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c8_6_1",
+          "note": "正规方程是最小二乘问题的求解形式。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_5_2",
+          "note": "正规方程的解可写成投影矩阵 $P\\mathbf b$ 的原像。",
+          "kind": "related"
+        },
+        {
+          "target": "c8_4_1",
+          "note": "残差与列空间正交是正规方程的几何来源。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c8_3_3",
+          "note": "QR 是不平方条件数的替代算法。",
+          "kind": "related"
+        }
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "c8_1_1",
+      "to": "c8_1_2",
+      "label": "因为内积给出了向量与自身的「平方长度」，所以只要开方就得到范数，长度与距离不必再另立公理。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_1_2",
+      "to": "c8_1_3",
+      "label": "因为有了范数才能比较内积与两段长度之积的大小，所以柯西-施瓦茨不等式才有意义。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_2_1",
+      "to": "c8_2_2",
+      "label": "因为正交把展开式里的交叉项清零，所以范数平方才只剩平方和，勾股定理才成立。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_3_1",
+      "to": "c8_3_2",
+      "label": "因为标准正交基让坐标可以由内积直接读出，所以人们才需要一种把任意基改造成正交基的算法，Gram–Schmidt 因此登场。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_3_2",
+      "to": "c8_3_3",
+      "label": "因为正交化每一步都在算新列在已有正交方向上的系数，所以把这些系数收进上三角矩阵就得到 QR 分解。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_4_1",
+      "to": "c8_4_2",
+      "label": "因为正交补与子空间只交于零向量，所以两者才能拼成直和，任何向量都被唯一拆成在内与垂直两部分。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_5_1",
+      "to": "c8_5_2",
+      "label": "因为投影是线性映射，所以它能用一个矩阵表示；把幂等与对称写下来，投影就从几何操作变成可判定的代数对象。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c8_6_1",
+      "to": "c8_6_2",
+      "label": "因为最小二乘要求残差与列空间正交，所以这条正交条件写成矩阵形式就是正规方程，求解才有具体算法。",
+      "curvature": 0.12
+    }
+  ]
+}

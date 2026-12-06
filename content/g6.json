@@ -1,0 +1,615 @@
+{
+  "concepts": {
+    "c6_1_1": {
+      "tex": "\\dim\\operatorname{Col}A=\\operatorname{rank}A",
+      "glyph": "rank",
+      "what": "矩阵 $A$ 的**列秩**是它的列向量组中极大线性无关组所含向量的个数，也等于列空间 $\\operatorname{Col}A$ 的维数——即 $A$ 的列能张出多少个独立方向。它是第一个把「退化程度」变成数值的量，后面关于解集、单射、可逆的所有判定都以它为语言。",
+      "origin": "西尔维斯特在 1850 年前后把数表称为 matrix，并研究它的子式；但「秩」作为独立的不变量，要到弗罗贝尼乌斯 1878 年前后的工作里才被系统化——他关心的正是：一个矩阵里究竟有多少行或列是真正独立的。这个问题不是为了整理定义：行列式只能回答「方阵是否退化」，一遇到 $m\\neq n$ 的长方矩阵就无从下手，必须换一个能分级、能计数的量。",
+      "why": "只凭行列式这一个工具，就会漏掉大量信息：两个 $3$ 阶矩阵的 $\\det$ 都等于 $0$，一个秩为 $1$、一个秩为 $2$，前者把所有向量压到一条直线上，后者只压扁一个平面。用「退化 / 不退化」这种二分法根本分不开这两种情况，也就无法预测解集是一条线还是一个面、舍入误差会被放大多少倍。==秩的作用就是把这种二分变成分级的刻度==。",
+      "angles": [
+        "代数视角：列秩是列向量组极大无关组的大小，也就是列空间的一组基所含的向量个数。",
+        "几何视角：把 $A$ 看成映射，列空间就是像，列秩正是像的维数——整个空间被压到还剩几维。",
+        "计算视角：消元后主元的个数就是列秩，因此它在 $O(mn\\min\\{m,n\\})$ 步内就能数出来。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_1_1a",
+          "type": "definition",
+          "title": "定义：列空间与列秩",
+          "statement": "设 $A\\in\\mathbb{R}^{m\\times n}$ 的列向量为 $\\mathbf{a}_1,\\ldots,\\mathbf{a}_n$，列空间 $\\operatorname{Col}A=\\operatorname{span}\\{\\mathbf{a}_1,\\ldots,\\mathbf{a}_n\\}\\subseteq\\mathbb{R}^m$。其维数称为 $A$ 的**列秩**，记作 $\\operatorname{rank}A$，它也等于列向量组中极大线性无关组的大小。",
+          "proof": [
+            "极大无关组张成整个列空间：若某个列向量不能由它线性表示，加进去仍线性无关，与「极大」矛盾。",
+            "极大无关组自身线性无关，所以它是列空间的一组基。",
+            "基所含向量的个数就是维数，于是「极大无关组大小」与「列空间维数」是同一个数。",
+            "约定零矩阵的列空间为 $\\{\\mathbf{0}\\}$，维数为 $0$，故 $\\operatorname{rank}O=0$。"
+          ],
+          "uses": [
+            "c4_6_1",
+            "c4_6_2"
+          ]
+        },
+        {
+          "id": "t6_1_1b",
+          "type": "property",
+          "title": "性质：初等行变换不改变列秩",
+          "statement": "设 $A$ 的列为 $\\mathbf{a}_1,\\ldots,\\mathbf{a}_n$，$B$ 由 $A$ 经有限次初等行变换得到、列为 $\\mathbf{b}_1,\\ldots,\\mathbf{b}_n$。则对任意系数 $c_1,\\ldots,c_n$，$\\sum_i c_i\\mathbf{a}_i=\\mathbf{0}$ 当且仅当 $\\sum_i c_i\\mathbf{b}_i=\\mathbf{0}$。因此行变换不改变列秩，也把「数主元」变成计算列秩的算法。",
+          "proof": [
+            "初等行变换等价于左乘一个可逆矩阵 $P$；对 $\\sum_i c_i\\mathbf{a}_i=\\mathbf{0}$ 两边左乘 $P$，得 $\\sum_i c_i\\mathbf{b}_i=\\mathbf{0}$。",
+            "反过来用 $P^{-1}$ 乘回去即可，所以两个方向的线性关系完全一致。",
+            "线性关系一致，意味着「哪几列线性无关」也完全一致，故列秩不变。",
+            "行最简形的主元列各只有一个位置为 $1$、其余位置为 $0$，任一个都不能由其余几个线性表示，故它们线性无关；非主元列都可由主元列线性表示，故主元个数恰好等于列秩。",
+            "于是算列秩只需消元再数主元，代价与高斯消元同阶。"
+          ],
+          "uses": [
+            "c1_2_1",
+            "c1_2_2"
+          ]
+        },
+        {
+          "id": "t6_1_1c",
+          "type": "example",
+          "title": "例：行列式都为零，秩却差一整级",
+          "statement": "取 $A$ 的三行为 $(1,2,3)$、$(2,4,6)$、$(1,1,1)$，$B$ 的三行为 $(1,2,3)$、$(2,4,6)$、$(3,6,9)$，则 $\\det A=\\det B=0$，但 $\\operatorname{rank}A=2$、$\\operatorname{rank}B=1$。",
+          "proof": [
+            "对 $A$ 消元：第 2 行减去第 1 行的 $2$ 倍得零行，第 3 行减去第 1 行得 $(0,-1,-2)$，剩下两个主元，故秩为 $2$。",
+            "对 $B$：第 2、3 行分别是第 1 行的 $2$ 倍与 $3$ 倍，只剩一个主元，故秩为 $1$。",
+            "两者同是奇异矩阵；但 $A$ 的像是 $\\mathbb{R}^3$ 中的一个平面，$B$ 的像只是其中一条直线。",
+            "只报「$\\det=0$」就丢掉了这个刻度，这正是需要秩的理由。"
+          ],
+          "uses": []
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_1_2",
+          "note": "列秩只从列这一侧数独立方向，行秩从另一侧数；两者相等，秩才成为矩阵本身的量。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_1_3",
+          "note": "等价刻画把列秩与主元个数、非零子式阶数接到同一个数上。",
+          "kind": "related"
+        },
+        {
+          "target": "c6_2_1",
+          "note": "列秩就是像的维数，是秩-零化度定理里的第一项。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c4_5_2",
+          "note": "「极大线性无关组」的计数正是线性无关这一概念的直接产物（G4）。",
+          "kind": "dependency"
+        }
+      ]
+    },
+    "c6_1_2": {
+      "tex": "\\operatorname{rank}A^{\\mathsf T}=\\operatorname{rank}A",
+      "glyph": "行秩=列秩",
+      "what": "矩阵的**行秩**是其行向量组的极大无关组大小。定理断言：对任意 $m\\times n$ 矩阵，行秩与列秩必相等，这个共同的数就称为 $A$ 的秩 $\\operatorname{rank}A$——它既不偏向看行、也不偏向看列，是矩阵本身的不变量。",
+      "origin": "这个等式并不容易直接看出：行空间住在 $\\mathbb{R}^n$、列空间住在 $\\mathbb{R}^m$，两个不同空间里的维数凭什么相等？19 世纪用子式研究矩阵的人已经反复观察到「行方向与列方向的独立数一致」，弗罗贝尼乌斯 1878 年前后把秩作为不变量系统化时，这条事实是核心。直到矩阵与线性映射的语言成熟，它才有一个干净的证明：列向量住在到达域、行向量住在定义域，两个空间不同，看起来无从比较；但对 $A$ 做行化简后，主元列的个数给出像的维数，非零行的个数给出由行向量张成的维数，而两者都恰好是主元个数。",
+      "why": "如果行秩与列秩可以不相等，「秩」就不是矩阵的属性，而取决于你从哪一侧看：$\\operatorname{rank}A$ 与 $\\operatorname{rank}A^{\\mathsf T}$ 会不同，消元数出的主元个数会与列空间维数打架，同一个量在不同算法里给出不同答案，你甚至无法判断哪一个才是矩阵本身的不变量。那样整门课要分成行版本与列版本两套定理，转置也从随手可做的翻写变成必须小心的操作。==正因为两者相等，一个数才能同时回答所有问题==。",
+      "angles": [
+        "代数视角：行秩是行空间维数、列秩是列空间维数；相等意味着两个不同空间里的维数被同一个 $r$ 锁住。",
+        "几何视角：同一个映射的像只有一个；按列数是像的维数（列向量在到达域），按行数是行空间的维数（行向量在定义域），行化简让两者落在同一批主元上。",
+        "分析视角：秩等于非零奇异值的个数，这给出「行秩 = 列秩」最数值化的一种印证。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_1_2a",
+          "type": "theorem",
+          "title": "定理：行秩等于列秩",
+          "statement": "对任意 $A\\in\\mathbb{R}^{m\\times n}$，其行向量组的极大无关组大小与列向量组的极大无关组大小相等，即 $\\operatorname{rank}A^{\\mathsf T}=\\operatorname{rank}A$。这个共同值称为 $A$ 的秩。",
+          "proof": [
+            "把 $A$ 化成行最简形 $R$，设主元个数为 $r$。",
+            "行变换是行的可逆线性组合，所以 $A$ 与 $R$ 的行空间相同；$R$ 的非零行恰有 $r$ 行且线性无关，故行秩为 $r$。",
+            "$R$ 的主元列是标准单位向量，线性无关；而{{c6_1_1|行变换不改变列之间的线性关系}}，所以 $A$ 中有 $r$ 列线性无关，得列秩 $\\ge r=$ 行秩。",
+            "把同样的论证用于 $A^{\\mathsf T}$，得行秩 $\\ge$ 列秩；两个方向合起来即相等。",
+            "因此两者都等于 $r$，且 $r$ 就是主元个数——一个数，三种算法。"
+          ],
+          "uses": [
+            "c6_1_1"
+          ]
+        },
+        {
+          "id": "t6_1_2b",
+          "type": "corollary",
+          "title": "推论：转置与行列变换都不改变秩",
+          "statement": "$\\operatorname{rank}A^{\\mathsf T}=\\operatorname{rank}A$；因此对矩阵做初等行变换或初等列变换，秩都不变。",
+          "proof": [
+            "第一句就是行秩等于列秩：$A^{\\mathsf T}$ 的行正是 $A$ 的列。",
+            "行变换不改变行空间，故不改变行秩；列变换不改变列空间，故不改变列秩。",
+            "把「转置保秩」接上去，两类变换给出的都是同一个数。"
+          ],
+          "uses": [
+            "c6_1_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_1_1",
+          "note": "要比较的两个数里，列秩是先有的那一个。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_1_3",
+          "note": "相等之后，五种说法才可能收进同一张等价清单。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c3_1_1",
+          "note": "行与列本来就是同一张数表的两种读法（G3）。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c6_1_3": {
+      "tex": "r=\\dim\\operatorname{Row}A=\\dim\\operatorname{Col}A",
+      "glyph": "5 种说法",
+      "what": "同一个 $r$ 有五种常见说法：行最简形的主元个数、列空间维数（列秩）、行空间维数（行秩）、线性无关列的最大个数、最高阶非零子式的阶数。奇异值分解还提供第六种——非零奇异值的个数，它在数值上最稳健。==它们是同一个数的不同算法出口==，哪种方便就用哪种，结论之间可以自由翻译。",
+      "origin": "秩最早的定义就带着子式的味道：19 世纪的行列式理论用「存在非零的 $r$ 阶子式、而所有 $r+1$ 阶子式为零」来描述一个矩阵的独立程度（西尔维斯特研究子式，弗罗贝尼乌斯 1878 年前后把它系统化）。线性空间与线性映射的语言成熟后，人们发现这些说法全都指向同一个数；奇异值分解（1870 年代，贝尔特拉米与约当分别给出）又补上了「非零奇异值个数」这个数值上最稳健的版本。",
+      "why": "如果没有等价性，每种算法只能自说自话：消元给出主元个数，奇异值分解给出非零奇异值个数，子式判据给出最高非零子式的阶；程序里三处结果对不上时，你无法判断谁错。更要紧的是数值计算——浮点下 $r+1$ 阶子式几乎不会精确为零，只有把秩理解成「独立方向的个数」并接受容差，才谈得上稳定的数值秩。==等价刻画就是这套翻译的字典==。",
+      "angles": [
+        "计算视角：消元数主元、带列主元的 QR 分解看 $R$ 的对角元、奇异值分解数非零奇异值——三种算法，一个答案。",
+        "代数视角：秩是最高阶非零子式的阶数，这是它最早、也最容易直接验证的定义。",
+        "信息视角：秩是矩阵真正携带的独立信息量，$mn$ 个数字里只有 $r$ 个方向是新的。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_1_3a",
+          "type": "theorem",
+          "title": "定理：秩的等价刻画",
+          "statement": "设 $A\\in\\mathbb{R}^{m\\times n}$，则下列各数相等：（1） 行最简形的主元个数；（2） 列秩 $\\dim\\operatorname{Col}A$；（3） 行秩 $\\dim\\operatorname{Row}A$；（4） 线性无关列的最大个数；（5） 最高阶非零子式的阶数。这个公共值记为 $\\operatorname{rank}A$。",
+          "proof": [
+            "（1）$=$（2）：行最简形的主元列是标准单位向量、线性无关；行变换保持列之间的线性关系，故 $A$ 中对应的主元列同样线性无关且张成 $\\operatorname{Col}A$，主元个数即列秩。",
+            "（2）$=$（3）：这就是{{c6_1_2|行秩等于列秩}}。",
+            "（2）$=$（4）：线性无关列的最大个数就是列空间任一组基的大小，即维数。",
+            "（2）$=$（5）：若存在 $r$ 阶非零子式，则对应的 $r$ 列线性无关，故秩 $\\ge r$；反之秩为 $r$ 时任取 $r+1$ 列都线性相关，其任意 $r+1$ 阶子式必为零。",
+            "五个数只能相等，所以秩与算法、与消元顺序都无关。"
+          ],
+          "uses": [
+            "c6_1_1",
+            "c6_1_2"
+          ]
+        },
+        {
+          "id": "t6_1_3b",
+          "type": "corollary",
+          "title": "推论：$\\operatorname{rank}(AB)\\le\\min\\{\\operatorname{rank}A,\\operatorname{rank}B\\}$",
+          "statement": "对任意可乘的矩阵 $A,B$，有 $\\operatorname{rank}(AB)\\le\\min\\{\\operatorname{rank}A,\\operatorname{rank}B\\}$。",
+          "proof": [
+            "$AB$ 的每一列都是 $A$ 的列向量的线性组合（组合系数取自 $B$ 的对应列），所以 $\\operatorname{Col}(AB)\\subseteq\\operatorname{Col}A$。",
+            "子空间的维数不超过包含它的空间，故 $\\operatorname{rank}(AB)\\le\\operatorname{rank}A$。",
+            "对转置用同一结论：$\\operatorname{rank}(AB)=\\operatorname{rank}(B^{\\mathsf T}A^{\\mathsf T})\\le\\operatorname{rank}B^{\\mathsf T}=\\operatorname{rank}B$。",
+            "两个上界合起来，即得 $\\operatorname{rank}(AB)\\le\\min\\{\\operatorname{rank}A,\\operatorname{rank}B\\}$。"
+          ],
+          "uses": [
+            "c6_1_2"
+          ]
+        },
+        {
+          "id": "t6_1_3c",
+          "type": "property",
+          "title": "性质：秩的次可加性",
+          "statement": "对同型矩阵 $A,B$，有 $\\operatorname{rank}(A+B)\\le\\operatorname{rank}A+\\operatorname{rank}B$；一般不能取等号。",
+          "proof": [
+            "$(A+B)$ 的第 $j$ 列是 $\\mathbf{a}_j+\\mathbf{b}_j$，属于 $\\operatorname{Col}A+\\operatorname{Col}B$，故 $\\operatorname{Col}(A+B)\\subseteq\\operatorname{Col}A+\\operatorname{Col}B$。",
+            "子空间和的维数满足 $\\dim(U+W)=\\dim U+\\dim W-\\dim(U\\cap W)\\le\\dim U+\\dim W$。",
+            "取维数即得 $\\operatorname{rank}(A+B)\\le\\operatorname{rank}A+\\operatorname{rank}B$。",
+            "等式不必成立：取 $A\\neq O$、$B=-A$，左边秩为 $0$，右边为 $2\\operatorname{rank}A>0$。"
+          ],
+          "uses": [
+            "c6_1_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_1_2",
+          "note": "清单里 （2）=（3） 这一步，靠的正是行秩等于列秩。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_4_1",
+          "note": "满秩就是秩达到上限 $n$，可逆性由此得到一个整数的判据。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_2_1",
+          "note": "有了等价刻画，维数守恒才能写成 $n=r+k$ 这种可计算的形式。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c6_2_1": {
+      "tex": "\\dim V=\\operatorname{rank}T+\\operatorname{nullity}T",
+      "glyph": "n=r+k",
+      "what": "设 $V,W$ 是有限维线性空间，$T:V\\to W$ 是线性映射，则定义域的维数等于像的维数加上核的维数：$\\dim V=\\dim\\operatorname{im}T+\\dim\\ker T$。换句话说，==被压掉的维数只能藏在核里==，一个也没丢，这正是整个星系的核心计数。其中 $\\dim\\ker T$ 称为 $T$ 的__零化度__。",
+      "origin": "这条等式是线性映射理论的计数核心。「零化度」一词来自西尔维斯特对矩阵零空间的计数，他注意到矩阵的独立行数与零空间维数之和是一个定值。20 世纪把矩阵与线性映射统一之后，它被表述成「定义域维数 = 秩 + 零化度」，成为几乎所有维数计算的入口：只要知道其中两个数，第三个数不必求解就能得到。",
+      "why": "没有这条恒等式，每遇到新问题都得重新数一遍：给定一个 $4\\times 6$ 矩阵，问 $A\\mathbf{x}=\\mathbf{0}$ 的解空间有几维？只能把方程解出来、再数自由变量。有了它，答案直接是 $6-\\operatorname{rank}A$——不解方程就能知道像压掉了几个方向。工程上更要紧的正是这一点：==不知道零化度，就无法判断测量是否漏掉了某些方向==，也无法解释为什么方程少于未知量时必然多解。",
+      "angles": [
+        "计数视角：$n=r+k$ 是一条守恒律——独立方向数与零空间方向数之和恒等于定义域维数。",
+        "几何视角：映射沿核的方向把 $V$ 压扁，剩下的 $r$ 维被原样搬到像里，不增不减。",
+        "工程视角：数据压缩里 $k$ 是被丢掉的方向数、$r$ 是保留下来的，两者由这条等式互相决定。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_2_1a",
+          "type": "theorem",
+          "title": "定理：秩-零化度定理",
+          "statement": "设 $V$ 是 $n$ 维实线性空间，$T:V\\to W$ 是线性映射，则 $\\dim V=\\dim\\operatorname{im}T+\\dim\\ker T$，即 $n=\\operatorname{rank}T+\\operatorname{nullity}T$。",
+          "proof": [
+            "取 $\\ker T$ 的一组基 $\\mathbf{v}_1,\\ldots,\\mathbf{v}_k$，把它扩充成 $V$ 的基 $\\mathbf{v}_1,\\ldots,\\mathbf{v}_k,\\mathbf{u}_1,\\ldots,\\mathbf{u}_r$，其中 $r=n-k$。",
+            "只需证明 $T\\mathbf{u}_1,\\ldots,T\\mathbf{u}_r$ 是 $\\operatorname{im}T$ 的一组基。",
+            "张成：任一 $\\mathbf{v}\\in V$ 写成这组基的线性组合，而 $T\\mathbf{v}_i=\\mathbf{0}$，故 $T\\mathbf{v}$ 由 $T\\mathbf{u}_j$ 线性表示。",
+            "无关：若 $\\sum_j c_jT\\mathbf{u}_j=\\mathbf{0}$，则 $\\sum_j c_j\\mathbf{u}_j\\in\\ker T$，但它同时属于 $\\operatorname{span}\\{\\mathbf{u}_j\\}$，这两个子空间只交于零向量，故系数全为零。",
+            "于是 $\\dim\\operatorname{im}T=r=n-k$，即 $n=r+k$。"
+          ],
+          "uses": [
+            "c4_6_1",
+            "c4_6_2",
+            "c5_2_1",
+            "c5_2_2"
+          ]
+        },
+        {
+          "id": "t6_2_1b",
+          "type": "corollary",
+          "title": "推论：Sylvester 秩不等式",
+          "statement": "设 $A$ 为 $m\\times n$、$B$ 为 $n\\times p$ 矩阵，则 $\\operatorname{rank}(AB)\\ge\\operatorname{rank}A+\\operatorname{rank}B-n$。",
+          "proof": [
+            "把 $B$ 看成映射 $\\mathbb{R}^p\\to\\mathbb{R}^n$，其像 $U=\\operatorname{Col}B$ 的维数为 $\\operatorname{rank}B$。",
+            "$AB$ 的像就是 $A$ 在子空间 $U$ 上的限制的像：$\\operatorname{Col}(AB)=A(U)$。",
+            "对这个限制映射再用一次{{c6_2_1|秩-零化度定理}}：$\\dim U=\\dim A(U)+\\dim(U\\cap\\ker A)$。",
+            "而 $\\dim(U\\cap\\ker A)\\le\\dim\\ker A=n-\\operatorname{rank}A$，故 $\\operatorname{rank}B\\le\\operatorname{rank}(AB)+n-\\operatorname{rank}A$。",
+            "整理即得 $\\operatorname{rank}(AB)\\ge\\operatorname{rank}A+\\operatorname{rank}B-n$。"
+          ],
+          "uses": [
+            "c6_1_1",
+            "c6_2_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_2_2",
+          "note": "定理把核的维数算了出来，单射与满射的判据才有具体的数可比。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_3_2",
+          "note": "解的自由度 $n-\\operatorname{rank}A$ 就是零化度。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c5_2_1",
+          "note": "定理的主角是核，核的维数就是零化度（G5）。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_1_1",
+          "note": "定理里的 $\\operatorname{rank}T$ 就是列秩，也就是像的维数。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c6_2_2": {
+      "tex": "\\ker T=\\{\\mathbf{0}\\}\\iff\\operatorname{rank}T=n",
+      "glyph": "单射/满射",
+      "what": "设 $T:V\\to W$ 线性，$\\dim V=n$、$\\dim W=m$、$\\operatorname{rank}T=r$。$T$ 单射（不同输入给不同输出）当且仅当 $r=n$；$T$ 满射（$W$ 中每一点都被打到）当且仅当 $r=m$。==一句话：单射看秩够不够大，满射看秩够不够到达==，边界由维数给出。",
+      "origin": "「核为零即单射」是线性映射最早被看清的性质之一；把它与秩的计数接起来，是秩-零化度定理的直接产物。有了这条接法，单射与满射不必再逐点验证，而变成一个整数与两个维数的比较——这也是数值计算里判断可解性与唯一性的标准做法。它同时把几何语言（一对一、映满）翻译成代数计数（$r=n$、$r=m$），是两种语言之间最直接的一座桥。",
+      "why": "如果只会逐点检查，单射与满射在实践中根本验不完：定义域里有无限多个向量，不可能一一试验。更糟的是，当 $n>m$ 时单射必然失败——这条结论不看矩阵元素、只从维数就能读出，而没有秩的语言就只能靠算例去猜。==把几何性质换成整数比较，判定才做得完==。工程上这一点非常具体：传感器数目少于待测参数时，映射必不单射，任何算法都无法从数据唯一反推参数。",
+      "angles": [
+        "计数视角：单射要求不压扁（$r=n$），满射要求铺满（$r=m$）；当 $n>m$ 时两者不可兼得。",
+        "几何视角：单射的像是定义域的一个同构副本，满射的像就是整个到达域。",
+        "工程视角：未知量多于方程时映射必不单射，这就是「数据不足以定参」的线性代数表述。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_2_2a",
+          "type": "theorem",
+          "title": "定理：单射与满射的秩判据",
+          "statement": "设 $T:V\\to W$ 线性，$\\dim V=n$、$\\dim W=m$、$\\operatorname{rank}T=r$。则：（1） $T$ 单射 $\\iff\\ker T=\\{\\mathbf{0}\\}\\iff r=n$；（2） $T$ 满射 $\\iff\\operatorname{im}T=W\\iff r=m$。",
+          "proof": [
+            "单射等价于 $\\ker T=\\{\\mathbf{0}\\}$：若核中有非零向量 $\\mathbf{v}$，则 $T\\mathbf{v}=T\\mathbf{0}$，不是单射；反之若 $T\\mathbf{u}=T\\mathbf{v}$，则 $T(\\mathbf{u}-\\mathbf{v})=\\mathbf{0}$。",
+            "由秩-零化度，$r=n$ 等价于 $\\dim\\ker T=0$，即 $\\ker T=\\{\\mathbf{0}\\}$。",
+            "满射按定义就是 $\\operatorname{im}T=W$，而 $\\dim W=m$，故等价于 $r=m$。",
+            "当 $n=m$（方阵）时 $r=n$ 与 $r=m$ 是同一件事，于是单射、满射、双射三者等价。"
+          ],
+          "uses": [
+            "c5_2_3",
+            "c6_2_1"
+          ]
+        },
+        {
+          "id": "t6_2_2b",
+          "type": "corollary",
+          "title": "推论：维数不足时单射或满射必失败",
+          "statement": "若 $\\dim V>\\dim W$，则不存在从 $V$ 到 $W$ 的单射线性映射；若 $\\dim V<\\dim W$，则不存在满射线性映射。",
+          "proof": [
+            "单射要求 $r=n$，但 $r\\le\\dim W=m<n$，矛盾。",
+            "满射要求 $r=m$，但 $r\\le\\dim V=n<m$，矛盾。",
+            "所以这不是技巧问题：再多的独立信息也塞不进更小的空间，更小的空间也填不满更大的到达域。"
+          ],
+          "uses": [
+            "c6_2_1"
+          ]
+        },
+        {
+          "id": "t6_2_2c",
+          "type": "example",
+          "title": "例：投影满而不单，嵌入单而不满",
+          "statement": "投影 $T(x,y,z)=(x,y)$ 是 $\\mathbb{R}^3\\to\\mathbb{R}^2$ 的满射但不是单射；嵌入 $S(x,y)=(x,y,0)$ 是 $\\mathbb{R}^2\\to\\mathbb{R}^3$ 的单射但不是满射。两者秩都是 $2$。",
+          "proof": [
+            "投影：像为整个 $\\mathbb{R}^2$，$r=2=m$，故满射；核是 $z$ 轴，维数 $1\\ne 0$，故非单射。",
+            "嵌入：$S(x,y)=\\mathbf{0}$ 蕴含 $x=y=0$，核为零，故单射；像只是 $xy$ 平面，不含 $(0,0,1)$，故非满射。",
+            "两者秩相同，单射/满射的差别完全由 $n$ 与 $m$ 的比较决定，而不是由这个数本身决定。"
+          ],
+          "uses": [
+            "c6_2_2"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_2_1",
+          "note": "判据的全部数量关系都来自这条维数等式。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_3_1",
+          "note": "满射失败意味着某些常数项根本到不了，这正是方程组无解。",
+          "kind": "related"
+        },
+        {
+          "target": "c5_2_3",
+          "note": "「核为零即单射」是判据的起点（G5）。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_4_1",
+          "note": "方阵情形单射与满射等价，合起来就是可逆。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c6_3_1": {
+      "tex": "\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf{b}]",
+      "glyph": "ColA∋b",
+      "what": "线性方程组 $A\\mathbf{x}=\\mathbf{b}$ 有解，当且仅当系数矩阵与增广矩阵的秩相等，也就是常数项落在 $A$ 的列空间里。==相容性只取决于常数项是否落在列空间内==，与方程写了多少行、未知量有几个都无关，判据因此只是一次秩的比较。",
+      "origin": "18—19 世纪的消元法已经能从「矛盾行」直接看出无解；把这个观察整理成「两个秩相等」的形式，是矩阵理论成型之后的事。它的价值在于判定不必真的解方程，只需求两个秩。天文与测量中的超定方程组（方程多于未知量、数据带误差）让这种「先判存在性、再谈求解」的需求变得迫切，因为对那些问题来说，算出「无解」本身就是一个有用的答案。",
+      "why": "若不先判相容就求解，数值算法会给出误导性输出：最小二乘解总是存在，但它不是原方程的解；迭代法在无解时缓慢漂移，最后停在某个点上，看起来像收敛。更基本的是，==把「无解」与「答案不可信」分开，才谈得上补救==：前者该改用最小二乘，后者该去检查模型是否漏了变量。不知道 $\\mathbf{b}$ 落在列空间之外，这两种情况就无法区分。",
+      "angles": [
+        "几何视角：$\\mathbf{b}$ 落在列空间里就有解，落在外面就无解；存在性是一个「命中」问题。",
+        "行视角：增广矩阵多出 $\\mathbf{b}$ 这一列，若它让秩升高，说明它带来了列空间之外的新方向。",
+        "计算视角：对增广矩阵做一次消元就能同时得到两个秩，判定代价与求解同阶。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_3_1a",
+          "type": "theorem",
+          "title": "定理：相容性判据",
+          "statement": "设 $A\\in\\mathbb{R}^{m\\times n}$、$\\mathbf{b}\\in\\mathbb{R}^m$，则 $A\\mathbf{x}=\\mathbf{b}$ 相容 $\\iff\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf{b}]\\iff\\mathbf{b}\\in\\operatorname{Col}A$。",
+          "proof": [
+            "$\\mathbf{b}\\in\\operatorname{Col}A$ 的意思正是「存在 $\\mathbf{x}$ 使 $A\\mathbf{x}=\\mathbf{b}$」，所以后两个条件等价于有解。",
+            "增广矩阵的列空间由 $A$ 的列与 $\\mathbf{b}$ 共同张成；若 $\\mathbf{b}\\in\\operatorname{Col}A$，加上它不增加维数，两个秩相等。",
+            "反之若两个秩相等，则 $\\mathbf{b}$ 不能为列空间带来新方向，只能落在其中。",
+            "又因 $\\operatorname{Col}A\\subseteq\\operatorname{Col}[A\\mid\\mathbf{b}]$，秩只能相等或恰好大 $1$，所以判据只需比较两个数。"
+          ],
+          "uses": [
+            "c6_1_1",
+            "c6_1_3"
+          ]
+        },
+        {
+          "id": "t6_3_1b",
+          "type": "corollary",
+          "title": "推论：齐次方程组恒相容",
+          "statement": "齐次方程组 $A\\mathbf{x}=\\mathbf{0}$ 恒相容（至少零解）；非齐次方程组可能不相容，此时增广矩阵的秩恰比系数矩阵的秩大 $1$。",
+          "proof": [
+            "$\\mathbf{0}$ 总在列空间里，故 $A\\mathbf{x}=\\mathbf{0}$ 恒有零解。",
+            "非齐次时 $\\mathbf{b}$ 可能落在列空间外，此时 $\\operatorname{rank}[A\\mid\\mathbf{b}]=\\operatorname{rank}A+1$。",
+            "这也说明增广矩阵的秩最多只比系数矩阵的秩大 $1$，比较两个数就够了。"
+          ],
+          "uses": [
+            "c6_3_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_3_2",
+          "note": "先判有解，再问有几个解——顺序不能颠倒。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c1_3_1",
+          "note": "这是 G1「矛盾行判据」的秩版本，同一个事实的两种语言。",
+          "kind": "related"
+        },
+        {
+          "target": "c6_2_2",
+          "note": "增广矩阵的秩超出，等价于 $\\mathbf{b}$ 落在像之外。",
+          "kind": "related"
+        },
+        {
+          "target": "c3_1_1",
+          "note": "判据比较的是系数矩阵与增广矩阵两个秩，前提是先把这两张表分清（G3）。",
+          "kind": "dependency"
+        }
+      ]
+    },
+    "c6_3_2": {
+      "tex": "\\dim\\ker A=n-\\operatorname{rank}A",
+      "glyph": "n−r",
+      "what": "方程组相容时，解集是「一个特解 + 齐次解空间」的平移，其维数（自由度）为 $n-\\operatorname{rank}A$：解集是一个经过 $\\mathbf{x}_p$ 的仿射子空间。==自由度只由秩决定，与方程写多少行无关==，缺的观测就是缺的自由度。",
+      "origin": "「解的自由度」最初只是消元时的观察：没有主元的列可以任取。要把它写成 $n-r$，得先有秩与零化度这两个概念，因此它其实是秩-零化度定理的直接推论。天文学与测量学里的欠定问题（约束少于未知量）让「有多少个解」成为与「有没有解」同等重要的问题——需要几个额外观测才能把参数定死，正是这类问题的核心。",
+      "why": "只数方程个数会得出错误结论：一百个方程也可能只约束三个未知量（大量方程彼此重复），而一个方程约束两个未知量必然有无穷多解。若不用 $n-r$，就无法预知解集是一条线、一个面还是整个空间，也无法告诉工程师「还差几个独立约束才能唯一确定参数」。==工程上这正是「反问题欠定」的量化表述==：缺的自由度就是缺的观测。",
+      "angles": [
+        "几何视角：解集是一个仿射子空间，维数 $n-r$，方向部分由齐次解空间给出。",
+        "计数视角：主元变量被钉死成确定值，自由变量可以任取，个数恰好是 $n-r$。",
+        "信息视角：$n-r$ 是数据没有提供信息的方向数；每多一个独立观测，$r$ 加一，自由度减一。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_3_2a",
+          "type": "theorem",
+          "title": "定理：解集的维数",
+          "statement": "设 $A\\in\\mathbb{R}^{m\\times n}$，$A\\mathbf{x}=\\mathbf{b}$ 相容，$\\mathbf{x}_p$ 是任一特解，则解集 $=\\{\\mathbf{x}_p+\\mathbf{h}:\\mathbf{h}\\in\\ker A\\}$，其维数（自由度）为 $n-\\operatorname{rank}A$。",
+          "proof": [
+            "若 $\\mathbf{x}$ 是解，则 $A(\\mathbf{x}-\\mathbf{x}_p)=\\mathbf{b}-\\mathbf{b}=\\mathbf{0}$，故 $\\mathbf{x}-\\mathbf{x}_p\\in\\ker A$。",
+            "反之对任意 $\\mathbf{h}\\in\\ker A$，$A(\\mathbf{x}_p+\\mathbf{h})=\\mathbf{b}+\\mathbf{0}=\\mathbf{b}$，仍是解。",
+            "所以解集就是 $\\ker A$ 的一次平移，维数与 $\\ker A$ 相同。",
+            "由{{c6_2_1|秩-零化度定理}}，$\\dim\\ker A=n-\\operatorname{rank}A$。"
+          ],
+          "uses": [
+            "c1_3_3",
+            "c6_2_1"
+          ]
+        },
+        {
+          "id": "t6_3_2b",
+          "type": "corollary",
+          "title": "推论：齐次方程组有非零解的条件",
+          "statement": "齐次方程组 $A\\mathbf{x}=\\mathbf{0}$（$A$ 为 $m\\times n$）有非零解 $\\iff\\operatorname{rank}A<n$。特别地，$m<n$ 时必有非零解。",
+          "proof": [
+            "零解恒存在，解集的维数为 $n-\\operatorname{rank}A$。",
+            "有非零解等价于解集维数 $\\ge1$，即 $\\operatorname{rank}A<n$。",
+            "当 $m<n$ 时 $\\operatorname{rank}A\\le m<n$，条件自动满足，故必有非零解。"
+          ],
+          "uses": [
+            "c6_1_1",
+            "c6_3_2"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_3_1",
+          "note": "相容是前提；无解时谈自由度没有对象。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_2_1",
+          "note": "自由度 $n-\\operatorname{rank}A$ 就是零化度。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c1_3_2",
+          "note": "G1 用「自由变量个数」讲同一件事，这里给出它的维数解释与证明。",
+          "kind": "related"
+        }
+      ]
+    },
+    "c6_4_1": {
+      "tex": "\\operatorname{rank}A=n\\iff\\det A\\neq0",
+      "glyph": "rank=n",
+      "what": "对 $n$ 阶方阵 $A$，可逆、满秩、行列式非零、列向量线性无关、齐次方程只有零解，这几件事彼此等价。==满秩是可逆性的度量说法==：退化程度为零，才谈得上逆；秩只要掉下一格，逆就不存在。",
+      "origin": "行列式先给出了可逆与否的判据（$\\det A\\neq0$），但行列式只对方阵有意义，计算代价也高；矩阵理论成型后，人们发现「$A$ 的 $n$ 个列向量是否独立」才是更本质的说法，而秩正是这个独立数的名字。于是可逆性从「一个行列式是否为零」变成「一个整数是否达到上限 $n$」——判据从计算问题变成了计数问题，也才能推广到长方矩阵的左逆、右逆。",
+      "why": "只用 $\\det A\\neq0$ 判断会出两个问题。一是它对 $m\\neq n$ 的矩阵没有定义，长方形矩阵的「能否从一侧反解」根本无法表述；二是数值上行列式对尺度极敏感：$\\det(cA)=c^n\\det A$，原本 $\\det A=1$ 的矩阵乘以 $10^{-6}$ 后，行列式掉到 $10^{-6n}$ 量级，$n$ 稍大就会在浮点下下溢为零，而它明明可逆。==用秩、再配条件数，才是尺度无关的判断==。",
+      "angles": [
+        "代数视角：$n$ 个列向量构成 $\\mathbb{R}^n$ 的基，等价于它们线性无关，即秩达到 $n$。",
+        "映射视角：可逆就是对应的线性映射是双射——既单射又满射，而对方阵这两件事等价。",
+        "计算视角：LU 分解中 $U$ 的对角元全非零当且仅当满秩，这也正是消元能顺便算出逆的原因。"
+      ],
+      "theorems": [
+        {
+          "id": "t6_4_1a",
+          "type": "theorem",
+          "title": "定理：方阵可逆的等价条件",
+          "statement": "设 $A$ 为 $n$ 阶实方阵，则以下等价：（1） $A$ 可逆；（2） $\\operatorname{rank}A=n$；（3） $\\det A\\neq0$；（4） $A$ 的 $n$ 个列向量线性无关；（5） $\\ker A=\\{\\mathbf{0}\\}$，即 $A\\mathbf{x}=\\mathbf{0}$ 只有零解；（6） $A$ 的列空间为 $\\mathbb{R}^n$。",
+          "proof": [
+            "（2）$\\iff$（4）$\\iff$（6）：列空间维数为 $n$ 意味着 $n$ 个列向量张成整个 $\\mathbb{R}^n$，而 $n$ 个向量张成 $n$ 维空间当且仅当它们线性无关。",
+            "（5）$\\iff$（2）：由秩-零化度，$\\dim\\ker A=n-\\operatorname{rank}A$，故核为零当且仅当秩为 $n$。",
+            "（1）$\\Rightarrow$（5）：$A\\mathbf{x}=\\mathbf{0}$ 两边左乘 $A^{-1}$ 得 $\\mathbf{x}=\\mathbf{0}$。",
+            "（5）$\\Rightarrow$（1）：核为零说明 $A$ 单射；方阵的单射线性映射由维数必满射，故为双射，逆映射存在。",
+            "（3） 与 （2）：$\\det A\\neq0$ 当且仅当各列线性无关，这是行列式的乘性与展开性质（G2）。"
+          ],
+          "uses": [
+            "c6_2_1",
+            "c6_2_2"
+          ]
+        },
+        {
+          "id": "t6_4_1b",
+          "type": "property",
+          "title": "性质：乘可逆矩阵不改变秩",
+          "statement": "设 $P$ 为 $m$ 阶可逆矩阵、$Q$ 为 $n$ 阶可逆矩阵，$A$ 为 $m\\times n$ 矩阵，则 $\\operatorname{rank}(PAQ)=\\operatorname{rank}A$。特别地，初等行变换与列变换都不改变秩。",
+          "proof": [
+            "由{{c6_1_3|乘积的秩不等式}}得 $\\operatorname{rank}(PA)\\le\\operatorname{rank}A$。",
+            "又 $A=P^{-1}(PA)$，同理 $\\operatorname{rank}A\\le\\operatorname{rank}(PA)$，故 $\\operatorname{rank}(PA)=\\operatorname{rank}A$。",
+            "对右侧乘 $Q$ 重复同样的论证（或用转置版）得 $\\operatorname{rank}(AQ)=\\operatorname{rank}A$。",
+            "初等矩阵都可逆，所以每个初等行、列变换都不改变秩——消元数主元之所以合法，正是因为这一点。"
+          ],
+          "uses": [
+            "c6_1_2",
+            "c6_1_3"
+          ]
+        },
+        {
+          "id": "t6_4_1c",
+          "type": "corollary",
+          "title": "推论：方阵乘积可逆当且仅当每个因子可逆",
+          "statement": "设 $A,B$ 为 $n$ 阶方阵，则 $AB$ 可逆 $\\iff$ $A$ 与 $B$ 都可逆。",
+          "proof": [
+            "若 $A,B$ 都可逆，则 $(AB)(B^{-1}A^{-1})=I$，故 $AB$ 可逆。",
+            "反之设 $AB$ 可逆，则 $\\operatorname{rank}(AB)=n$。",
+            "又 $\\operatorname{rank}(AB)\\le\\min\\{\\operatorname{rank}A,\\operatorname{rank}B\\}\\le n$，故三者都等于 $n$，即 $A,B$ 都满秩、都可逆。"
+          ],
+          "uses": [
+            "c6_1_3",
+            "c6_4_1"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "target": "c6_1_3",
+          "note": "满秩是秩的等价刻画在方阵上的特例。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_2_2",
+          "note": "可逆 $\\iff$ 单射 $\\iff$ 满射，靠的是单射满射的秩判据。",
+          "kind": "dependency"
+        },
+        {
+          "target": "c6_1_2",
+          "note": "秩是转置不变量，所以「行满秩」与「列满秩」对可逆不必分开讨论。",
+          "kind": "related"
+        },
+        {
+          "target": "c6_3_2",
+          "note": "满秩时零化度为零，方程组对每个 $\\mathbf{b}$ 恰有一个解。",
+          "kind": "related"
+        }
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "c6_1_1",
+      "to": "c6_1_2",
+      "label": "因为列秩只从列这一侧数出独立方向的个数，所以只有再证明「按行数」也得到同一个数，它才配称为矩阵本身的不变量。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c6_1_2",
+      "to": "c6_1_3",
+      "label": "因为行秩与列秩已被证明是同一个数，所以才能把主元个数、无关列数与子式阶数一起收进同一张等价清单。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c6_2_1",
+      "to": "c6_2_2",
+      "label": "因为秩-零化度定理把定义域的维数拆成「像的维数加核的维数」，所以单射与满射才能各自化成一个关于秩的等式。",
+      "curvature": 0.12
+    },
+    {
+      "from": "c6_3_1",
+      "to": "c6_3_2",
+      "label": "因为秩先判定常数项是否落在列空间里，所以解集才不是空集，谈「解有几个自由度」才有对象。",
+      "curvature": 0.12
+    }
+  ]
+}

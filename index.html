@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23bfefff'/%3E%3Cellipse cx='16' cy='16' rx='13.5' ry='4.6' fill='none' stroke='%2337e6ff' stroke-width='1.5' transform='rotate(-24 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='13.5' ry='4.6' fill='none' stroke='%23a98bff' stroke-width='1.2' transform='rotate(56 16 16)'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#04060f">
+<title>线性代数宇宙 · 一条问题链</title>
+<style>
+  html,body{margin:0;height:100%;background:#04060f;color:#dfe7ff;
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+  #boot-splash{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;z-index:99;
+    background:radial-gradient(circle at 50% 42%,#0b1330 0%,#04060f 62%)}
+  #boot-splash .t{font:600 26px/1.3 "Noto Serif SC","Songti SC",serif;letter-spacing:.28em;color:#eaf2ff}
+  #boot-splash .s{font-size:12px;letter-spacing:.2em;color:#6f83b5}
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="app">
+  <header id="topbar">
+    <button id="crumb-home" class="brand" title="打开思维导图（M）" aria-controls="mind">✧ <span>线性代数宇宙</span></button>
+    <nav id="crumbs" aria-label="当前位置"></nav>
+    <div id="search-wrap">
+      <input id="search" type="search" placeholder="搜索：秩、行列式、特征值…" autocomplete="off" spellcheck="false" aria-label="搜索知识点">
+      <kbd>/</kbd>
+      <div id="search-results" hidden></div>
+    </div>
+    <div id="controls">
+      <button id="btn-mind" class="chip icon" aria-pressed="false" aria-controls="mind" title="思维导图（M）">❖</button>
+      <button id="btn-rm" class="chip" aria-pressed="false" title="关闭非必要动画">减少动画</button>
+      <button id="btn-help" class="chip icon" aria-label="帮助与快捷键">?</button>
+    </div>
+  </header>
+
+  <main id="stage" aria-live="polite"></main>
+  <svg id="trail" aria-hidden="true"></svg>
+
+  <div id="backdrop" aria-hidden="true"></div>
+  <aside id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" aria-hidden="true" aria-label="知识点详情"></aside>
+
+  <aside id="mind" class="mind" aria-hidden="true" aria-label="思维导图">
+    <div class="mind-head">
+      <span class="mind-title">思维导图</span>
+      <span class="mind-sub" id="mind-sub"></span>
+      <button id="mind-close" class="mind-close" type="button" aria-label="收起思维导图">✕</button>
+    </div>
+    <div class="mind-body" id="mind-body"></div>
+    <div class="mind-foot">点击任一节点可直接飞过去 · <kbd>M</kbd> 开关</div>
+  </aside>
+
+  <div id="minimap" class="mm" data-open="1">
+    <div class="mm-head" id="mm-head" title="拖动可移动星图">
+      <span class="mm-dotico" aria-hidden="true"></span>
+      <span class="mm-title" id="mm-level">星图 · 宇宙</span>
+      <button id="mm-fold" class="mm-fold" type="button" aria-expanded="true" aria-controls="mm-body" title="收起 / 展开星图">–</button>
+    </div>
+    <div class="mm-body" id="mm-body">
+      <svg id="mm-svg" viewBox="0 0 210 138" tabindex="0" role="listbox"
+           aria-label="当前层的星图，方向键选择，Enter 进入，Esc 退出"></svg>
+    </div>
+  </div>
+
+  <div id="legend" aria-hidden="true">
+    <span><i class="lg lg-g"></i>星系</span>
+    <span><i class="lg lg-s"></i>恒星系</span>
+    <span><i class="lg lg-c"></i>恒星（知识点）</span>
+    <span><i class="lg lg-p"></i>行星（定理/证明）</span>
+    <span><i class="lg lg-w"></i>虫洞</span>
+  </div>
+
+  <div id="zoomctl">
+    <button id="btn-home" class="chip" title="回到顶层星图（Esc 逐层返回）">↺ 回到宇宙</button>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+
+  <div id="help" hidden role="dialog" aria-modal="true" aria-label="使用说明">
+    <div class="help-card">
+      <h2>怎么逛这个宇宙</h2>
+      <p>九个星系对应九个章节，每个星系由这条主线牵引：<b>想解方程 → 行列式 → 矩阵 → 向量空间 → 线性映射 → 秩 → 特征值 → 内积 → 谱与 SVD</b>。</p>
+      <ul>
+        <li>点击星系进入，点击恒星系展开恒星（知识点）；点开知识点后，详情在舞台正中展开，背景的星图会退到后面。</li>
+        <li>右下角「星图」是当前层的小地图：可以拖动、可以收起；<b>悬停小地图上的点，大图里对应的星会同步亮起</b>，点一下直接飞过去（方向键选择、<kbd>Enter</kbd> 进入）。</li>
+        <li>连线上的光点表示依赖方向：从「被需要者」流向「需要者」。悬停连线看因果说明；<b>悬停任一星系 / 恒星 / 行星，与它相连的连线会亮起</b>，其余暗下去。</li>
+        <li>左上角标题「✧ 线性代数宇宙」随时点开思维导图（等同 <kbd>M</kbd>），「↺ 回到宇宙」回顶层星图。</li>
+        <li>证明里的下划线小字可以点击：会跳到对应知识点，详情顶部可「返回原处」。</li>
+        <li>正文里<mark class="hl">荧光笔</mark>、<b class="em">加粗强调</b>、<u class="ul">下划线</u>标注的都是关键句；其余关键词会自动点亮。</li>
+        <li>选中正文任意文字会浮出工具条：<b>荧光笔</b>（会把文字自动改成深色，保证看得清）、字色、下划线，或写一条<b>批注</b>（小圆点标记，点开可改可删，可整页隐藏；存在本机浏览器里）。</li>
+        <li>右上角 <b>❖</b> 打开思维导图侧栏（快捷键 <kbd>M</kbd>）：把当前页面的星系 / 恒星系 / 知识点、定理与关联串成树，点一下直接飞过去。</li>
+        <li>面包屑随时可点；<kbd>Esc</kbd> 逐层返回（先关批注/详情，再退一层）。</li>
+        <li><kbd>/</kbd> 聚焦搜索，<kbd>↑</kbd><kbd>↓</kbd> 选择，<kbd>Enter</kbd> 飞过去。</li>
+      </ul>
+      <p class="dim">九个星系、48 个恒星系、112 个知识点已全部补齐：每个知识点都有「它是什么 / 它怎么来的 / 为什么需要它 / 另一角度怎么理解」四段，定理、性质、定义可展开逐行看证明；连线上的每一句因果说明都对应一处真实的依赖。</p>
+      <button id="help-close" class="chip">知道了</button>
+    </div>
+  </div>
+
+  <div id="loading" role="status">
+    <div class="load-inner">
+      <div class="load-title">线 性 代 数 宇 宙</div>
+      <div class="load-tagline" id="load-tagline"></div>
+      <div class="load-bar"><i></i></div>
+      <div class="load-hint" id="load-hint">正在点亮星云…</div>
+    </div>
+  </div>
+
+  <div id="err" hidden></div>
+  <div id="diag" hidden></div>
+  <div id="sel-toolbar" hidden role="toolbar" aria-label="选中文字的标注工具">
+    <span class="st-group" role="group" aria-label="荧光笔">
+      <button class="st-sw" data-k="hl" data-c="#ffd166" style="--sw:#ffd166" title="荧光笔 · 金" aria-label="荧光笔金色"></button>
+      <button class="st-sw" data-k="hl" data-c="#37e6ff" style="--sw:#37e6ff" title="荧光笔 · 青" aria-label="荧光笔青色"></button>
+      <button class="st-sw" data-k="hl" data-c="#ff8ad4" style="--sw:#ff8ad4" title="荧光笔 · 粉" aria-label="荧光笔粉色"></button>
+    </span>
+    <span class="st-group" role="group" aria-label="字体颜色">
+      <button class="st-sw st-a" data-k="color" data-c="#9fe8ff" style="--sw:#9fe8ff" title="字色 · 青" aria-label="字色青色">A</button>
+      <button class="st-sw st-a" data-k="color" data-c="#ffd88a" style="--sw:#ffd88a" title="字色 · 金" aria-label="字色金色">A</button>
+      <button class="st-sw st-a" data-k="color" data-c="#ff9fb2" style="--sw:#ff9fb2" title="字色 · 粉" aria-label="字色粉色">A</button>
+    </span>
+    <span class="st-group" role="group" aria-label="自定义颜色">
+      <input type="color" class="st-color" id="st-hl-custom" value="#ffd166" title="自定义荧光笔颜色" aria-label="自定义荧光笔颜色">
+      <input type="color" class="st-color" id="st-color-custom" value="#c9d6ff" title="自定义字体颜色" aria-label="自定义字体颜色">
+    </span>
+    <button class="st-btn" data-k="ul" title="下划线">U̲</button>
+    <button class="st-btn" data-k="note" title="加批注">✎ 批注</button>
+  </div>
+
+  <div id="anno-pop" hidden role="dialog" aria-label="批注">
+    <div class="ap-quote" id="ap-quote"></div>
+    <textarea id="ap-text" rows="3" maxlength="400" placeholder="写一句提醒、疑问或联想…"></textarea>
+    <div class="ap-actions">
+      <button class="chip" type="button" data-ap="save">保存</button>
+      <button class="chip" type="button" data-ap="del">删除</button>
+      <button class="chip ghost" type="button" data-ap="close">关闭</button>
+    </div>
+  </div>
+
+  <div id="tip" hidden></div>
+</div>
+
+<div id="boot-splash"><div class="t">线 性 代 数 宇 宙</div><div class="s">正在装载星图</div></div>
+
+<script src="data.js"></script>
+<script src="js/util.js"></script>
+<script src="js/universe.js"></script>
+<script src="js/edges.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/search.js"></script>
+<script src="js/minimap.js"></script>
+<script src="js/anno.js"></script>
+<script src="js/mindmap.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
